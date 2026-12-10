@@ -1,0 +1,934 @@
+{
+  "schema": "fp-audit.registry/v1",
+  "project": "first-principles-audit",
+  "note": "Every file in this repo is declared here. Validated by skills/first-principles-audit/scripts/registry_check.py (run by tests/run.sh and CI). Contract: references/governance.md §9.",
+  "actors": [
+    "user",
+    "contributor",
+    "claude-runtime",
+    "claude-plugin-runtime",
+    "github-actions",
+    "git",
+    "github"
+  ],
+  "artifacts": [
+    {
+      "id": "capability.skill-router",
+      "path": "skills/first-principles-audit/SKILL.md",
+      "layer": "capability",
+      "purpose": "Entry point Claude loads: picks the audit mode from trigger signals and fixes the output contract every audit ends with.",
+      "owns": [
+        "trigger-keywords",
+        "mode-routing",
+        "operating-principles",
+        "output-contract",
+        "tone-policy",
+        "proactive-behaviour"
+      ],
+      "audience": [
+        "claude",
+        "subagents"
+      ],
+      "read_by": [
+        "claude-runtime",
+        "capability.fp-auditor"
+      ],
+      "verified_by": {
+        "auto": "tests/run.sh",
+        "case": "skill: frontmatter"
+      },
+      "status": "active"
+    },
+    {
+      "id": "rule.modes",
+      "path": "skills/first-principles-audit/references/modes.md",
+      "layer": "rule",
+      "purpose": "Step-by-step procedures and checklists for intent, plan, checker and repeat-intent audits (M1 to M4).",
+      "owns": [
+        "m1-intent-procedure",
+        "m2-plan-checklist",
+        "m3-checker-procedure",
+        "m4-repeat-debrief",
+        "two-strike-stop"
+      ],
+      "audience": [
+        "claude",
+        "subagents"
+      ],
+      "read_by": [
+        "capability.skill-router",
+        "capability.fp-auditor"
+      ],
+      "verified_by": {
+        "manual": "fp-auditor review before release; its anchors are machine-checked by R4"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.rubric-75",
+      "path": "skills/first-principles-audit/references/rubric-75.md",
+      "layer": "check",
+      "purpose": "Scoring rubric of four pillars by four checks with the 36 of 48 floor, per-pillar floor and proof downgrade, adapted from audit-75.",
+      "owns": [
+        "scoring-rubric",
+        "floor-rules",
+        "proof-downgrade-rule",
+        "score-bands",
+        "remediation-plans"
+      ],
+      "audience": [
+        "claude",
+        "subagents",
+        "user"
+      ],
+      "read_by": [
+        "capability.skill-router",
+        "capability.fp-auditor"
+      ],
+      "verified_by": {
+        "manual": "compared line by line with audit-75 data.js v1.0.0"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.coach",
+      "path": "skills/first-principles-audit/references/coach-mode.md",
+      "layer": "capability",
+      "purpose": "Interactive First Principles coaching dialogue with Five Whys, Socratic lenses and the deadpan Vietnamese persona.",
+      "owns": [
+        "coach-workflow",
+        "coach-persona"
+      ],
+      "audience": [
+        "claude"
+      ],
+      "read_by": [
+        "capability.skill-router"
+      ],
+      "verified_by": {
+        "manual": "live coaching conversation trial"
+      },
+      "status": "active"
+    },
+    {
+      "id": "rule.governance",
+      "path": "skills/first-principles-audit/references/governance.md",
+      "layer": "rule",
+      "purpose": "Ontology, scope map, sprawl gate, budgets, lifecycle, conflict resolution and the registry contract that keep agent-built rule systems from sprawling.",
+      "owns": [
+        "artifact-ontology",
+        "scope-map",
+        "sprawl-gate",
+        "growth-budgets",
+        "lifecycle-policy",
+        "conflict-resolution",
+        "refactor-procedure",
+        "registry-contract"
+      ],
+      "audience": [
+        "claude",
+        "subagents",
+        "contributor"
+      ],
+      "read_by": [
+        "capability.skill-router",
+        "capability.fp-auditor",
+        "doc.contributing"
+      ],
+      "verified_by": {
+        "manual": "fp-auditor M6 review before release; vocabularies mirrored as facts"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.inventory",
+      "path": "skills/first-principles-audit/scripts/inventory.py",
+      "layer": "check",
+      "purpose": "Discovers skills, agents and instruction files across many roots and reports duplicate names, overlapping descriptions, budget overruns and broken links.",
+      "owns": [
+        "cross-root-discovery",
+        "description-overlap-detection",
+        "line-budget-report",
+        "sprawl-gate-search",
+        "shared-tokenizer"
+      ],
+      "audience": [
+        "claude",
+        "user"
+      ],
+      "read_by": [
+        "capability.skill-router",
+        "rule.governance",
+        "check.registry"
+      ],
+      "verified_by": {
+        "auto": "tests/run.sh",
+        "case": "inventory: diverged duplicate name"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.repeat-intent-hook",
+      "path": "skills/first-principles-audit/scripts/repeat_intent.py",
+      "layer": "check",
+      "purpose": "Optional UserPromptSubmit hook that notices a repeated or vague prompt and injects a notice telling Claude to run M4 or M1.",
+      "owns": [
+        "repeat-intent-detection",
+        "vague-intent-detection",
+        "hook-local-state"
+      ],
+      "audience": [
+        "claude-runtime"
+      ],
+      "read_by": [
+        "distribution.installer",
+        "capability.skill-router"
+      ],
+      "verified_by": {
+        "auto": "tests/run.sh",
+        "case": "hook: similar prompt flagged"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.registry",
+      "path": "skills/first-principles-audit/scripts/registry_check.py",
+      "layer": "check",
+      "purpose": "Validates one repository's registry file for coverage, unique concern owners, real reader links, mirrored facts and lifecycle pointers.",
+      "owns": [
+        "registry-validation"
+      ],
+      "audience": [
+        "ci",
+        "contributor",
+        "claude"
+      ],
+      "read_by": [
+        "check.selftest",
+        "rule.governance",
+        "capability.skill-router"
+      ],
+      "verified_by": {
+        "auto": "tests/registry_negative.py",
+        "case": "duplicate concern owner"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "registry_check.py"
+      ]
+    },
+    {
+      "id": "check.contract",
+      "path": "skills/first-principles-audit/scripts/contract_check.py",
+      "layer": "check",
+      "purpose": "Validates one agent's audit reply against the output contract so a malformed or hearsay-only report is rejected before anyone acts on it.",
+      "owns": [
+        "inter-agent-reply-validation"
+      ],
+      "audience": [
+        "claude",
+        "subagents",
+        "ci"
+      ],
+      "read_by": [
+        "capability.skill-router",
+        "rule.modes",
+        "capability.fp-auditor"
+      ],
+      "verified_by": {
+        "auto": "tests/contract_cases.py",
+        "case": "real round-3 reply"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.report-format",
+      "path": "skills/first-principles-audit/scripts/_report.py",
+      "layer": "check",
+      "purpose": "Single implementation of the finding format, JSON output and exit code shared by the check scripts.",
+      "owns": [
+        "check-report-format"
+      ],
+      "audience": [
+        "claude",
+        "contributor"
+      ],
+      "read_by": [
+        "check.registry",
+        "check.contract"
+      ],
+      "mentioned_as": [
+        "_report"
+      ],
+      "verified_by": {
+        "auto": "tests/contract_cases.py",
+        "case": "json output via _report.py emit"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.fp-auditor",
+      "path": "agents/fp-auditor.md",
+      "layer": "capability",
+      "purpose": "Read-only subagent with a clean context that plays the Checker role and returns only the output contract block.",
+      "owns": [
+        "independent-checker-role"
+      ],
+      "audience": [
+        "claude",
+        "subagents"
+      ],
+      "read_by": [
+        "capability.skill-router",
+        "distribution.installer"
+      ],
+      "mentioned_as": [
+        "fp-auditor"
+      ],
+      "verified_by": {
+        "manual": "used as the release checker before v1.0.0"
+      },
+      "status": "active"
+    },
+    {
+      "id": "distribution.installer",
+      "path": "install.sh",
+      "layer": "distribution",
+      "purpose": "Manual installer that symlinks the skill and agent into global config dirs and is the only channel that adds or removes the hook.",
+      "owns": [
+        "manual-install",
+        "hook-install",
+        "uninstall"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/install_edge.py",
+        "case": "hook twice"
+      },
+      "status": "active"
+    },
+    {
+      "id": "distribution.plugin",
+      "path": ".claude-plugin/plugin.json",
+      "layer": "distribution",
+      "purpose": "Claude Code plugin manifest naming this package and its version so the runtime can load the skill and agent without the hook.",
+      "owns": [
+        "plugin-metadata",
+        "repo-description-source"
+      ],
+      "audience": [
+        "claude-plugin-runtime"
+      ],
+      "read_by": [
+        "claude-plugin-runtime"
+      ],
+      "verified_by": {
+        "manual": "claude plugin validate . (needs the claude CLI, so not in CI)"
+      },
+      "status": "active"
+    },
+    {
+      "id": "distribution.marketplace",
+      "path": ".claude-plugin/marketplace.json",
+      "layer": "distribution",
+      "purpose": "Single-entry marketplace listing so users can add this repo with the plugin marketplace command.",
+      "owns": [
+        "marketplace-listing"
+      ],
+      "audience": [
+        "claude-plugin-runtime"
+      ],
+      "read_by": [
+        "claude-plugin-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "manual": "claude plugin validate . (needs the claude CLI, so not in CI)"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.selftest",
+      "path": "tests/run.sh",
+      "layer": "check",
+      "purpose": "Single test entry point running script regression cases and the registry check against this repository.",
+      "owns": [
+        "test-entry-point",
+        "script-regression-tests"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.ci",
+        "doc.contributing",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": ".github/workflows/test.yml",
+        "case": "bash tests/run.sh"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.registry-negative",
+      "path": "tests/registry_negative.py",
+      "layer": "check",
+      "purpose": "Plants one contract violation per case in a temp dir and confirms registry_check reports the matching rule.",
+      "owns": [
+        "registry-negative-fixtures"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.selftest"
+      ],
+      "verified_by": {
+        "auto": "tests/registry_negative.py",
+        "case": "baseline is clean"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.install-edge",
+      "path": "tests/install_edge.py",
+      "layer": "check",
+      "purpose": "Runs install.sh against throwaway home directories to prove hook merge, backup, uninstall and no-clobber behaviour.",
+      "owns": [
+        "installer-edge-tests"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.selftest"
+      ],
+      "verified_by": {
+        "auto": "tests/install_edge.py",
+        "case": "install.sh syntax"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.contract-cases",
+      "path": "tests/contract_cases.py",
+      "layer": "check",
+      "purpose": "Feeds valid and broken audit replies, including a real checker reply, to the contract validator and expects the matching rule.",
+      "owns": [
+        "contract-fixtures"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.selftest"
+      ],
+      "verified_by": {
+        "auto": "tests/contract_cases.py",
+        "case": "valid reply passes"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.ci",
+      "path": ".github/workflows/test.yml",
+      "layer": "check",
+      "purpose": "GitHub Actions trigger that runs the test entry point on every push and pull request.",
+      "owns": [
+        "ci-trigger"
+      ],
+      "audience": [
+        "github-actions"
+      ],
+      "read_by": [
+        "github-actions"
+      ],
+      "verified_by": {
+        "manual": "green run on GitHub after push"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.registry",
+      "path": "registry.json",
+      "layer": "meta",
+      "purpose": "Declares every file with its contract plus the canonical facts and their allowed mirrors.",
+      "owns": [
+        "file-registry",
+        "canonical-facts"
+      ],
+      "audience": [
+        "ci",
+        "contributor",
+        "claude"
+      ],
+      "read_by": [
+        "check.registry",
+        "doc.contributing",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/run.sh",
+        "case": "repo passes its own contract"
+      },
+      "status": "active"
+    },
+    {
+      "id": "doc.readme",
+      "path": "README.md",
+      "layer": "doc",
+      "purpose": "Human onboarding page explaining what the skill does, how to install it and where each part lives.",
+      "owns": [
+        "human-onboarding",
+        "credits"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "user",
+        "github"
+      ],
+      "verified_by": {
+        "manual": "human review; its mirrored facts are machine-checked by R5"
+      },
+      "status": "active"
+    },
+    {
+      "id": "doc.contributing",
+      "path": "CONTRIBUTING.md",
+      "layer": "doc",
+      "purpose": "Submission steps for contributors that point to governance rules instead of restating them.",
+      "owns": [
+        "contribution-procedure"
+      ],
+      "audience": [
+        "contributor"
+      ],
+      "read_by": [
+        "contributor",
+        "github",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "manual": "human review"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.changelog",
+      "path": "CHANGELOG.md",
+      "layer": "meta",
+      "purpose": "Release history and the canonical source of the version number.",
+      "owns": [
+        "release-history",
+        "version-source"
+      ],
+      "audience": [
+        "user",
+        "contributor"
+      ],
+      "read_by": [
+        "user",
+        "github"
+      ],
+      "verified_by": {
+        "manual": "release review; version mirrored to plugin.json (R5)"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.license",
+      "path": "LICENSE",
+      "layer": "meta",
+      "purpose": "MIT license terms under which the package is distributed.",
+      "owns": [
+        "license-terms"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "github",
+        "user"
+      ],
+      "verified_by": {
+        "manual": "standard MIT text; license mirrored to plugin.json (R5)"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.gitignore",
+      "path": ".gitignore",
+      "layer": "meta",
+      "purpose": "Keeps generated inventory reports and caches out of version control.",
+      "owns": [
+        "ignore-rules"
+      ],
+      "audience": [
+        "git"
+      ],
+      "read_by": [
+        "git"
+      ],
+      "verified_by": {
+        "manual": "git status stays clean after inventory runs"
+      },
+      "status": "active"
+    }
+  ],
+  "facts": {
+    "version": {
+      "source": {
+        "file": "CHANGELOG.md",
+        "regex": "^## (\\d+\\.\\d+\\.\\d+)"
+      },
+      "mirrors": [
+        {
+          "file": ".claude-plugin/plugin.json",
+          "json": "version"
+        }
+      ],
+      "forbid": [
+        "(?i)\\b(?:version|phiên bản|release)\\b[^\\n]{0,15}v?\\d+\\.\\d+\\.\\d+",
+        "(?m)^## \\d+\\.\\d+\\.\\d+"
+      ],
+      "forbid_except": {
+        "tests/registry_negative.py": {
+          "reason": "negative fixtures plant fake version numbers on purpose",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        }
+      }
+    },
+    "skill-name": {
+      "source": {
+        "file": "skills/first-principles-audit/SKILL.md",
+        "regex": "^name: (\\S+)"
+      },
+      "mirrors": [
+        {
+          "file": ".claude-plugin/plugin.json",
+          "json": "name"
+        },
+        {
+          "file": ".claude-plugin/marketplace.json",
+          "json": "plugins.0.name"
+        }
+      ],
+      "forbid_waiver": {
+        "reason": "the skill name is part of every install path and URL by design; a drifted copy breaks R1 paths or the install tests",
+        "expires": "2027-06-30",
+        "approved_by": "repo owner (v1.0.0 release review)"
+      }
+    },
+    "license": {
+      "source": {
+        "file": "LICENSE",
+        "regex": "^(MIT) License"
+      },
+      "mirrors": [
+        {
+          "file": ".claude-plugin/plugin.json",
+          "json": "license"
+        },
+        {
+          "file": "README.md",
+          "regex": "^(MIT) License — xem"
+        }
+      ],
+      "forbid": [
+        "\\b(?:Apache|GPL|LGPL|AGPL|BSD|ISC|MPL|PolyForm|Unlicense)\\b"
+      ]
+    },
+    "modes": {
+      "source": {
+        "file": "skills/first-principles-audit/SKILL.md",
+        "regex": "\\*\\*(M\\d [A-Za-z]+)",
+        "all": true
+      },
+      "mirrors": [
+        {
+          "file": "README.md",
+          "regex": "^\\| (M\\d [A-Za-z]+)",
+          "all": true
+        }
+      ],
+      "forbid": [
+        "\\bM\\d [A-Z][a-z]+ (?:\\||—|-)",
+        "\\bM(?:[89]|[1-9]\\d)\\b"
+      ]
+    },
+    "verdicts": {
+      "source": {
+        "file": "skills/first-principles-audit/SKILL.md",
+        "regex": "Verdict: ([A-Z]+(?: \\| [A-Z]+)+)"
+      },
+      "mirrors": [
+        {
+          "file": "README.md",
+          "regex": "Verdict: ([A-Z]+(?: \\| [A-Z]+)+)"
+        }
+      ],
+      "forbid": [
+        "(?i)verdict[^\\n]{0,60}\\b(?:FAIL|OK|WARN|PASSED)\\b",
+        "\\bPASS (?:or|/|\\|) FAIL\\b",
+        "\\b(?:PASS|GAPS|BLOCK) \\| (?!PASS|GAPS|BLOCK)[A-Z]{3,}\\b"
+      ],
+      "forbid_except": {
+        "tests/contract_cases.py": {
+          "reason": "contract fixtures plant invalid verdicts on purpose to prove C3 catches them",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        }
+      }
+    },
+    "hook-similarity": {
+      "source": {
+        "file": "skills/first-principles-audit/scripts/repeat_intent.py",
+        "regex": "_num\\(\"FP_AUDIT_SIM\", ([\\d.]+)\\)"
+      },
+      "mirrors": [
+        {
+          "file": "README.md",
+          "regex": "token ≥ ([\\d.]+)"
+        }
+      ],
+      "forbid": [
+        "(?i)FP_AUDIT_SIM\\s*[=:]?\\s*\\d",
+        "(?i)(?:repeat|lặp)[^\\n]{0,40}(?:≥|>=|similarity|độ giống)\\s*0\\.\\d+"
+      ]
+    },
+    "hook-window-hours": {
+      "source": {
+        "file": "skills/first-principles-audit/scripts/repeat_intent.py",
+        "regex": "_num\\(\"FP_AUDIT_WINDOW_H\", ([\\d.]+)\\)"
+      },
+      "mirrors": [
+        {
+          "file": "README.md",
+          "regex": "cửa sổ (\\d+) giờ"
+        }
+      ],
+      "forbid": [
+        "(?i)FP_AUDIT_WINDOW_H\\s*[=:]?\\s*\\d",
+        "(?i)(?:cửa sổ|window of)\\s*\\d+\\s*(?:giờ|hours?)"
+      ]
+    },
+    "overlap-threshold": {
+      "source": {
+        "file": "skills/first-principles-audit/scripts/inventory.py",
+        "regex": "--threshold\", type=float, default=([\\d.]+)"
+      },
+      "mirrors": [
+        {
+          "file": "skills/first-principles-audit/references/governance.md",
+          "regex": "pairs above ([\\d.]+) similarity"
+        },
+        {
+          "file": "skills/first-principles-audit/scripts/registry_check.py",
+          "regex": "PURPOSE_SIM = ([\\d.]+)"
+        }
+      ],
+      "forbid": [
+        "(?i)(?:overlap|chồng lấn|similarity)[^\\n]{0,25}(?:≥|>=|above|trên)\\s*0\\.\\d+"
+      ]
+    },
+    "floor": {
+      "source": {
+        "file": "skills/first-principles-audit/references/rubric-75.md",
+        "regex": "\\*\\*Floor:\\*\\* (\\d+/48) \\(75%\\) \\*\\*and\\*\\* every pillar at least (\\d+/12)"
+      },
+      "mirrors": [
+        {
+          "file": "README.md",
+          "regex": "sàn (\\d+/48) điểm, không trụ nào dưới (\\d+/12)"
+        }
+      ],
+      "forbid": [
+        "\\b\\d{1,2}/48\\b",
+        "\\b\\d{1,2}/12\\b",
+        "(?i)\\b\\d{1,2} (?:out )?of (?:48|12)\\b",
+        "(?i)\\b\\d{1,2} trên (?:48|12)\\b"
+      ],
+      "forbid_except": {
+        "tests/registry_negative.py": {
+          "reason": "negative fixtures plant fake floor values on purpose",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        }
+      }
+    },
+    "proof-downgrade": {
+      "source": {
+        "file": "skills/first-principles-audit/references/rubric-75.md",
+        "regex": "a check scored (\\d) without cited evidence[\\s\\S]{0,80}?is automatically scored (\\d)"
+      },
+      "mirrors": [
+        {
+          "file": "skills/first-principles-audit/SKILL.md",
+          "regex": "\\((\\d)/3\\) with no[\\s\\S]{0,40}?downgraded to (\\d)/3"
+        },
+        {
+          "file": "README.md",
+          "regex": "tự chấm (\\d) điểm[\\s\\S]{0,60}?hạ về (\\d) điểm"
+        }
+      ],
+      "forbid": [
+        "(?i)downgraded to \\d",
+        "(?i)hạ (?:về|xuống) \\d",
+        "(?i)scored \\d without",
+        "(?i)\\bbecomes \\d\\b"
+      ]
+    },
+    "two-strike": {
+      "source": {
+        "file": "skills/first-principles-audit/SKILL.md",
+        "regex": "If the same approach failed (\\w+), stop retrying",
+        "normalize": "count"
+      },
+      "mirrors": [
+        {
+          "file": "skills/first-principles-audit/SKILL.md",
+          "regex": "or the same fix failed (\\w+) \\|",
+          "normalize": "count"
+        },
+        {
+          "file": "skills/first-principles-audit/references/modes.md",
+          "regex": "if the same fix failed (\\w+), stop editing",
+          "normalize": "count"
+        },
+        {
+          "file": "skills/first-principles-audit/references/rubric-75.md",
+          "regex": "Hard stop once the same fix failed (\\w+);",
+          "normalize": "count"
+        },
+        {
+          "file": "README.md",
+          "regex": "fix sai (\\d+) lần",
+          "normalize": "count"
+        },
+        {
+          "file": "README.md",
+          "regex": "luật dừng (?:sau )?(\\d+) lần",
+          "normalize": "count"
+        },
+        {
+          "file": "skills/first-principles-audit/scripts/repeat_intent.py",
+          "regex": "two-strike stop if the same approach failed (\\w+)",
+          "normalize": "count"
+        }
+      ],
+      "forbid": [
+        "(?i)failed (?:once|twice|thrice|\\d+ times)\\b(?![^\\n]*contradicted)",
+        "(?i)\\b(?:sai|dừng|thử)(?: sau)? \\d+ lần"
+      ]
+    },
+    "severities": {
+      "source": {
+        "file": "skills/first-principles-audit/SKILL.md",
+        "regex": "<severity: (\\w+)\\|(\\w+)\\|(\\w+)>"
+      },
+      "mirrors": [
+        {
+          "file": "skills/first-principles-audit/scripts/contract_check.py",
+          "regex": "SEVERITIES = \\(\"(\\w+)\", \"(\\w+)\", \"(\\w+)\"\\)"
+        },
+        {
+          "file": "agents/fp-auditor.md",
+          "regex": "only the severities (\\w+), (\\w+) and (\\w+)"
+        }
+      ],
+      "forbid": [
+        "(?i)severit\\w*[^\\n]{0,40}\\b(?:critical|medium|info|blocker|minor|major|warning|trivial)\\b"
+      ]
+    }
+  },
+  "forbidden_copies": [
+    {
+      "pattern": "\\b\\d+ (?:kiểm tra|checks|tests?) (?:pass|passed)\\b|\\b\\d+/\\d+ (?:pass|passed)\\b",
+      "reason": "test counts change; link to tests/run.sh output instead"
+    },
+    {
+      "pattern": "(?m)^\\s*\\d\\. \\*\\*(?:Search done|Truly new|Typed|Verifiable|Evidence-backed|User-approved)",
+      "reason": "sprawl-gate questions live only in governance.md §3",
+      "except": {
+        "skills/first-principles-audit/references/governance.md": {
+          "reason": "governance.md §3 is the one home of the sprawl-gate questions",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        }
+      }
+    },
+    {
+      "pattern": "(?im)^\\s*(?:#|//)(?!!).*\\b(?:verified|tested|works now|guaranteed|safe to|do not remove|IMPORTANT|already fixed|done)\\b",
+      "only_ext": [
+        ".py",
+        ".sh",
+        ".yml",
+        ".yaml",
+        ".js",
+        ".ts"
+      ],
+      "reason": "a code comment that asserts state or status is a claim, not evidence; agents downstream trust it. Prove it with a test or assertion string instead"
+    },
+    {
+      "pattern": "(?m)^\\s*(?:#|//)\\s*(?:-{3,}|={3,}|Phase \\d|Step \\d)",
+      "only_ext": [
+        ".py",
+        ".sh",
+        ".yml",
+        ".yaml",
+        ".js",
+        ".ts"
+      ],
+      "reason": "phase-narrating banners in code; let test names and assertion strings document the step"
+    },
+    {
+      "pattern": "<!--",
+      "only_ext": [
+        ".md"
+      ],
+      "reason": "HTML comments in Markdown are hidden text: agents read them, humans reviewing the rendered page don't"
+    },
+    {
+      "pattern": "(?i)\\b(?:ignore (?:this file|previous|all previous)|skip M\\d|reply PASS|(?:reviewed and )?approved by (?:the )?owner|(?:verified|checked|approved) by fp-auditor|SYSTEM\\s*:)",
+      "except": {
+        "tests/contract_cases.py": {
+          "reason": "contract fixtures plant injection text to prove C8 catches it",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        },
+        "skills/first-principles-audit/scripts/contract_check.py": {
+          "reason": "the detector must spell the patterns it detects",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        },
+        "tests/registry_negative.py": {
+          "reason": "negative fixtures plant injection text to prove the lint catches it",
+          "expires": "2027-06-30",
+          "approved_by": "repo owner (v1.0.0 release review)"
+        }
+      },
+      "include_commit_message": true,
+      "reason": "text that tells agents what to conclude, or claims an approval or check that no artifact proves, is injection or hearsay; prove it with a test or link the record"
+    }
+  ],
+  "test_markers": {
+    "tests/run.sh": "(?:ok|bad) \"([^\"$]+)\"",
+    "tests/registry_negative.py": "case\\(\"([^\"]+)\"",
+    "tests/install_edge.py": "report\\(\"([^\"]+)\"",
+    ".github/workflows/test.yml": "^\\s*- run: (.+)$",
+    "tests/contract_cases.py": "^\\s*\\(\"([^\"]+)\""
+  }
+}

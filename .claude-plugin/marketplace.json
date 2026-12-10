@@ -1,0 +1,12 @@
+{
+  "name": "first-principles-audit",
+  "owner": {
+    "name": "baductugo-bot"
+  },
+  "plugins": [
+    {
+      "name": "first-principles-audit",
+      "source": "./"
+    }
+  ]
+}
