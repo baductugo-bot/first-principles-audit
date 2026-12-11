@@ -50,10 +50,15 @@ PRIVATE_ENV = "FP_AUDIT_PRIVATE_WORDS"
 
 
 def listed_words() -> list[str]:
-    """The words the owner listed in $FP_AUDIT_PRIVATE_WORDS, the only ones a public file is checked for:
-    the user and host names of the machine running the check (a CI runner is called "runner") are
-    ordinary words in a public file, and secret only in text saved from that machine."""
+    """The words the owner listed in $FP_AUDIT_PRIVATE_WORDS."""
     return [w.strip() for w in re.split(r"[,\n]", os.environ.get(PRIVATE_ENV, "")) if len(w.strip()) >= 3]
+
+
+def public_file_words() -> list[str]:
+    """What a public file is checked for. On CI ($CI set) only the listed words: the runner's own user
+    and host names ("runner") are ordinary words there and no one's secret. Anywhere else, every name
+    the machine knows its owner by as well, so a contributor's own name can't slip into a file."""
+    return listed_words() if os.environ.get("CI") else [n for n, _ in private_words()]
 
 
 @functools.lru_cache(maxsize=1)

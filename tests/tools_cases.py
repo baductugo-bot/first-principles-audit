@@ -205,7 +205,7 @@ report("triggers: redact.masked() leaves commands, system paths, URLs, relative 
        all(redact.masked(t) == t for t in ("/verify-done", "/first-principles-audit:verify-done", "/etc/hosts", "/usr/bin/python3",
                                            "https://a.io/tmp/x", "src/tmp/a", "~/tmp", "a.tmp/x", "~/.claude/skills",
                                            "<fixture>/src/a.html", "and/or 1/2", "</h1><p>TODO</p>", "t@example.invalid"))
-       and redact.masked("at /tmp/x.").startswith("at <tmp>") and "/tmp" not in redact.masked("at /tmp/x."))
+       and redact.masked("at /tmp/x.") == ("at <tmp>/x." if tempfile.gettempdir() == "/tmp" else "at <tmp>."))
 listed = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact; "
                          "print(redact.masked('Org: zeta unit, AcmeOrg; AcmeOrgX and a /verify-done'))", str(REPO / "evals")],
                         env={**os.environ, "FP_AUDIT_PRIVATE_WORDS": "Zeta Unit,AcmeOrg"}, text=True, capture_output=True).stdout
@@ -217,6 +217,14 @@ linux = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sy
                                                    "FP_AUDIT_PRIVATE_WORDS": ""}, text=True, capture_output=True).stdout
 report("triggers: on a Linux CI runner (temp root /tmp, user runner) the mask keeps URLs and src/tmp, and no word is listed",
        linux.strip() == "https://a.io/tmp/x src/tmp/a <tmp>/x by <user>, at <tmp>/y. []")
+off_ci = dict(os.environ)
+off_ci.pop("CI", None)
+words = {flag: subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact, getpass; "
+                               "print(getpass.getuser() in redact.public_file_words())", str(REPO / "evals")],
+                              env={**off_ci, **({"CI": "true"} if flag else {}), "FP_AUDIT_PRIVATE_WORDS": ""},
+                              text=True, capture_output=True).stdout.strip() for flag in (False, True)}
+report("triggers: public files are checked for the machine's own user name off CI, and only for listed words on CI",
+       words == {False: "True", True: "False"})
 early = redact.masked("if (a < b) return;\n" + "y" * 5000, limit=4000)
 report("triggers: redact.masked() keeps a long diff whole up to its limit when the text holds a <",
        len(early) == 4000)

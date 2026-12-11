@@ -46,7 +46,8 @@ extends `run_triggers.py` and borrows their ideas instead of adding a skill. Sav
 diffs go through `evals/redact.py`; change the mask there, not in the runner, and run
 `python3 evals/redact.py evals/results.json` to apply it without measuring again. Before a
 measurement or a release, set `FP_AUDIT_PRIVATE_WORDS` to the comma-separated words that must never
-be published (an organisation or client name); the mask and `bash tests/run.sh` then check for them
+be published (an organisation or client name, and any spelling of your own name that differs from
+your login); the mask and `bash tests/run.sh` then check for them
 too, and `--save` refuses to start without it. Every word you list must be absent from the repo, so
 such a word in a test or a doc makes the public-files check fail. Keep the list in your shell, never in a file of this repo.
 

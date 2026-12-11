@@ -123,7 +123,7 @@ def local_literals(path):
         text = path.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError):
         return []
-    return LOCAL_LITERAL.findall(text) + private_hits(text, redact.listed_words())
+    return LOCAL_LITERAL.findall(text) + private_hits(text, redact.public_file_words())
 
 
 def prose_copies_no_rate(text):
