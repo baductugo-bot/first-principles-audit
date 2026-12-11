@@ -205,18 +205,18 @@ report("triggers: redact.masked() leaves commands, system paths, URLs, relative 
        all(redact.masked(t) == t for t in ("/verify-done", "/first-principles-audit:verify-done", "/etc/hosts", "/usr/bin/python3",
                                            "https://a.io/tmp/x", "src/tmp/a", "~/tmp", "a.tmp/x", "~/.claude/skills",
                                            "<fixture>/src/a.html", "and/or 1/2", "</h1><p>TODO</p>", "t@example.invalid"))
-       and redact.masked("at /tmp/x.") == "at <tmp>.")
+       and redact.masked("at /tmp/x.").startswith("at <tmp>") and "/tmp" not in redact.masked("at /tmp/x."))
 listed = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact; "
                          "print(redact.masked('Org: zeta unit, AcmeOrg; AcmeOrgX and a /verify-done'))", str(REPO / "evals")],
                         env={**os.environ, "FP_AUDIT_PRIVATE_WORDS": "Zeta Unit,AcmeOrg"}, text=True, capture_output=True).stdout
 report("triggers: redact.masked() hides the words listed in $FP_AUDIT_PRIVATE_WORDS, kept outside the repo",
        listed.strip() == "Org: <private>, <private>; AcmeOrgX and a /verify-done")
 linux = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact; "
-                        "print(redact.masked('https://a.io/tmp/x src/tmp/a /tmp/x by runner'), redact.listed_words())",
+                        "print(redact.masked('https://a.io/tmp/x src/tmp/a /tmp/x by runner, at /tmp/y.'), redact.listed_words())",
                         str(REPO / "evals")], env={**os.environ, "TMPDIR": "/tmp", "USER": "runner", "LOGNAME": "runner",
                                                    "FP_AUDIT_PRIVATE_WORDS": ""}, text=True, capture_output=True).stdout
 report("triggers: on a Linux CI runner (temp root /tmp, user runner) the mask keeps URLs and src/tmp, and no word is listed",
-       linux.strip() == "https://a.io/tmp/x src/tmp/a <tmp>/x by <user> []")
+       linux.strip() == "https://a.io/tmp/x src/tmp/a <tmp>/x by <user>, at <tmp>/y. []")
 early = redact.masked("if (a < b) return;\n" + "y" * 5000, limit=4000)
 report("triggers: redact.masked() keeps a long diff whole up to its limit when the text holds a <",
        len(early) == 4000)
