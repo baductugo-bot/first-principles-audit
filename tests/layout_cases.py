@@ -84,8 +84,9 @@ def private_hits(text, words=None):
     """Any of `words` (default: every name this machine knows its owner by, and the listed words) as a
     plain case-insensitive substring. The set comes from evals/redact.py (it is the definition); the
     matching here is looser than the mask's whole-word match, so a near miss still fails."""
-    low = text.lower()
-    return [n for n in (words if words is not None else [n for n, _ in redact.private_words()]) if n.lower() in low]
+    low, whole = text.lower(), {t.lower() for t in redact.name_tokens()}
+    return [n for n in (words if words is not None else [n for n, _ in redact.private_words()])
+            if (re.search(rf"(?<![^\W_]){re.escape(n.lower())}(?![^\W_])", low) if n.lower() in whole else n.lower() in low)]
 
 
 def local_paths(text):

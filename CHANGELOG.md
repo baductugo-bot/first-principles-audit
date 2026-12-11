@@ -69,7 +69,7 @@
   start of its last reply. `evals/redact.py` masks that text. The first live run showed agents
   writing paths in shapes no list of path patterns keeps up with, so it replaces the closed set of
   personal details instead, in any shape: the fixture, temp and home folders, the owner's user,
-  full and host names, emails, temp roots, the name after `Users/`, `home/` or `~`, and the words
+  full and host names (each part of the full name too), emails, temp roots, the name after `Users/`, `home/` or `~`, and the words
   in `FP_AUDIT_PRIVATE_WORDS`, a list kept outside the repo. It is not a
   measurement input, so a stricter mask never makes results stale; `python3 evals/redact.py
   evals/results.json` re-masks saved results. A layout test, written apart from the mask and

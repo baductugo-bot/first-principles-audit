@@ -55,10 +55,31 @@ def listed_words() -> list[str]:
 
 
 def public_file_words() -> list[str]:
-    """What a public file is checked for. On CI ($CI set) only the listed words: the runner's own user
+    """What a public file is checked for. On a GitHub Actions runner only the listed words: the runner's own user
     and host names ("runner") are ordinary words there and no one's secret. Anywhere else, every name
     the machine knows its owner by as well, so a contributor's own name can't slip into a file."""
-    return listed_words() if os.environ.get("CI") else [n for n, _ in private_words()]
+    return listed_words() if on_ci() else [n for n, _ in private_words()]
+
+
+def full_name() -> str:
+    """The account's full name (the first GECOS field), or "" where there is none."""
+    try:
+        import pwd
+        return pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip()
+    except (ImportError, KeyError, AttributeError):
+        return ""
+
+
+def name_tokens() -> set[str]:
+    """Each part of the full name of 3 or more letters, so a given name alone is caught too. Checks match
+    these only as whole words: as substrings, a short name would match inside ordinary words."""
+    return {t for t in re.split(r"[\s,.]+", full_name()) if len(t) >= 3}
+
+
+def on_ci() -> bool:
+    """True on a GitHub Actions runner. Not $CI: many local tools set CI=1, which would quietly turn off
+    the check for this machine's own names."""
+    return os.environ.get("GITHUB_ACTIONS") == "true"
 
 
 @functools.lru_cache(maxsize=1)
@@ -70,11 +91,7 @@ def private_words() -> tuple[tuple[str, str], ...]:
     never be written into a public repo, even as a test). The git author name is left out: every commit
     publishes it anyway."""
     names = {(getpass.getuser(), "<user>")}  # the home folder itself is masked by known()
-    try:
-        import pwd
-        names.add((pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0], "<user>"))
-    except (ImportError, KeyError, AttributeError):
-        pass
+    names |= {(n, "<user>") for n in [full_name(), *name_tokens()]}
     host = socket.gethostname()
     names |= {(host, "<host>"), (host.split(".")[0], "<host>")}
     names |= {(w, "<private>") for w in listed_words()}

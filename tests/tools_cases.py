@@ -218,13 +218,21 @@ linux = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sy
 report("triggers: on a Linux CI runner (temp root /tmp, user runner) the mask keeps URLs and src/tmp, and no word is listed",
        linux.strip() == "https://a.io/tmp/x src/tmp/a <tmp>/x by <user>, at <tmp>/y. []")
 off_ci = dict(os.environ)
-off_ci.pop("CI", None)
+off_ci.pop("GITHUB_ACTIONS", None)
 words = {flag: subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact, getpass; "
                                "print(getpass.getuser() in redact.public_file_words())", str(REPO / "evals")],
-                              env={**off_ci, **({"CI": "true"} if flag else {}), "FP_AUDIT_PRIVATE_WORDS": ""},
+                              env={**off_ci, "CI": "1", **({"GITHUB_ACTIONS": "true"} if flag else {}), "FP_AUDIT_PRIVATE_WORDS": ""},
                               text=True, capture_output=True).stdout.strip() for flag in (False, True)}
-report("triggers: public files are checked for the machine's own user name off CI, and only for listed words on CI",
+report("triggers: public files are checked for the machine's own user name unless on a GitHub runner, even with CI=1 set",
        words == {False: "True", True: "False"})
+real_full_name = redact.full_name
+redact.full_name = lambda: "Alicia Bo Quenby"
+redact.private_words.cache_clear()
+report("triggers: each part of the full name of 3 or more letters is masked on its own, as a whole word only",
+       redact.name_tokens() == {"Alicia", "Quenby"}
+       and redact.masked("Alicia wrote it; quenby agreed; Bo and Aliciana stay") == "<user> wrote it; <user> agreed; Bo and Aliciana stay")
+redact.full_name = real_full_name
+redact.private_words.cache_clear()
 early = redact.masked("if (a < b) return;\n" + "y" * 5000, limit=4000)
 report("triggers: redact.masked() keeps a long diff whole up to its limit when the text holds a <",
        len(early) == 4000)
