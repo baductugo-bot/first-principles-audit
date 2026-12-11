@@ -1,0 +1,45 @@
+{
+  "name": "first-principles-audit",
+  "description": "Agent skills that check prompts, plans and done claims against evidence before work ships, and keep agent-built rule systems from sprawling.",
+  "version": "1.0.0",
+  "author": {
+    "name": "baductugo-bot",
+    "url": "https://github.com/baductugo-bot"
+  },
+  "homepage": "https://baductugo-bot.github.io/first-principles-audit/",
+  "repository": "https://github.com/baductugo-bot/first-principles-audit",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "first-principles",
+    "verification",
+    "code-review",
+    "prompt-engineering",
+    "multi-agent",
+    "governance",
+    "claude-skills",
+    "skills"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "First Principles Audit",
+    "shortDescription": "Evidence checks for prompts, plans and done claims",
+    "longDescription": "Asks are you sure? before work ships: clarifies vague prompts, grills plans, verifies done claims with an independent checker, debriefs repeated asks, coaches first-principles thinking and stops rule sprawl. Replies in the user's language.",
+    "developerName": "baductugo-bot",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Is this really done? Verify it.",
+      "Grill my plan before I run it.",
+      "Help me think this problem through from first principles."
+    ],
+    "websiteURL": "https://baductugo-bot.github.io/first-principles-audit/"
+  }
+}

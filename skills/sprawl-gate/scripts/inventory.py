@@ -193,6 +193,10 @@ def main() -> int:
     args = ap.parse_args()
 
     roots = [Path(r).expanduser() for r in args.roots] or default_roots()
+    missing = [str(r) for r in roots if args.roots and not r.is_dir()]
+    if missing:
+        print(f"inventory: not a directory: {', '.join(missing)}", file=sys.stderr)
+        return 2
     broken, items, seen_paths = [], [], set()
     for root in roots:
         if root.is_file():
@@ -267,6 +271,7 @@ def main() -> int:
 
     out = json.dumps(report, ensure_ascii=False, indent=2) if args.json else render_md(report, args)
     if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(out, encoding="utf-8")
         print(f"wrote {args.out}")
     else:
@@ -282,7 +287,7 @@ def render_md(r: dict, args) -> str:
         if r["query_hits"]:
             L += ["| score | kind | name | path |", "|---|---|---|---|"]
             L += [f"| {h['score']} | {h['kind']} | {h['name']} | `{h['path']}` |" for h in r["query_hits"]]
-            L += ["", "Gợi ý: nếu score cao (≥0.5), mở rộng artifact đó thay vì tạo mới."]
+            L += ["", "Hint: a score of 0.5 or more means extend that artifact instead of creating a new one."]
         else:
             L += ["No existing artifact matches. New artifact may pass gate Q2."]
         L.append("")
@@ -299,7 +304,7 @@ def render_md(r: dict, args) -> str:
     L += [f"- {o['lines']}/{o['budget']} lines · {o['kind']} · `{o['path']}`" for o in r["over_budget"][:40]]
     L += ["", f"## Broken symlinks / links ({len(r['broken'])})", ""]
     L += [f"- {b['kind']}: `{b['path']}` → `{b['target']}`" for b in r["broken"][:60]]
-    L += ["", "Next: cluster theo ontology (references/governance.md §1), đề xuất merge plan, chờ user duyệt."]
+    L += ["", "Next: cluster by layer (references/governance.md §1), propose a merge plan, wait for the user's approval."]
     return "\n".join(L)
 
 

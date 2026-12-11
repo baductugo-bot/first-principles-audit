@@ -1,0 +1,6 @@
+{
+  "name": "first-principles-audit",
+  "description": "Agent skills that check prompts, plans and done claims against evidence before work ships, and keep agent-built rule systems from sprawling.",
+  "version": "1.0.0",
+  "contextFileName": "GEMINI.md"
+}

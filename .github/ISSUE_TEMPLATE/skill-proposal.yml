@@ -1,0 +1,29 @@
+name: Propose a new check or skill
+description: Every proposal answers the sprawl-gate questions first, so the pack grows only where it has to.
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: The job someone needs done
+      description: Who has the problem, and what goes wrong today?
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: Which existing skill comes closest, and why can't it be extended?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence the problem is real
+      description: A transcript excerpt, an audit-miss issue, or a trigger case that fails today.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How we would test it
+      description: A trigger case for evals/triggers.jsonl, a fixture, or a command.

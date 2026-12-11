@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>first-principles-audit — check your agent's "done" before it ships</title>
+<meta name="description" content="Agent skills that check prompts, plans and done claims against evidence before work ships, and keep agent-built rule systems from sprawling. Works with Claude Code, Codex, Cursor and Gemini CLI.">
+<link rel="canonical" href="https://baductugo-bot.github.io/first-principles-audit/">
+<link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
+<link rel="alternate" type="application/json" title="Skill catalog" href="catalog.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your agent says “done”. Is it?">
+<meta property="og:description" content="Agent skills that check done claims, plans and prompts against evidence. Open source, MIT, no telemetry.">
+<meta property="og:url" content="https://baductugo-bot.github.io/first-principles-audit/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "first-principles-audit",
+  "description": "Agent skills that check prompts, plans and done claims against evidence before work ships, and keep agent-built rule systems from sprawling.",
+  "codeRepository": "https://github.com/baductugo-bot/first-principles-audit",
+  "license": "https://opensource.org/licenses/MIT",
+  "programmingLanguage": ["Markdown", "Python"],
+  "runtimePlatform": ["Claude Code", "Codex", "Cursor", "Gemini CLI"],
+  "url": "https://baductugo-bot.github.io/first-principles-audit/"
+}
+</script>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #5d5a54; --line: #dedad2; --card: #ffffff;
+  --accent: #8a3b12; --ok: #2f6b3a; --bad: #9b1c1c; --code-bg: #f2efe8;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161513; --fg: #ece9e2; --muted: #b0aba1; --line: #34312c; --card: #1e1d1a;
+    --accent: #f0a272; --ok: #8fd19e; --bad: #f19a9a; --code-bg: #24221f; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 var(--font); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--fg); color: var(--bg); padding: .5rem 1rem; }
+.skip:focus { left: 1rem; }
+header.top { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); }
+header.top nav { max-width: 1080px; margin: 0 auto; padding: .6rem 1.25rem; display: flex; gap: 1.1rem; flex-wrap: wrap; font-size: .92rem; }
+header.top nav a { color: var(--fg); text-decoration: none; }
+header.top nav a:hover { text-decoration: underline; }
+header.top .brand { font-weight: 700; margin-right: auto; }
+main { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+section { padding: 3.5rem 0 1rem; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.1; margin: 0 0 1rem; letter-spacing: -.02em; }
+h2 { font-size: 1.75rem; margin: 0 0 1rem; letter-spacing: -.01em; }
+h3 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 46rem; }
+.ctas { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1.5rem 0 2rem; }
+.cta { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: .6rem; border: 1px solid var(--fg); border-radius: 8px; padding: .55rem .9rem; background: var(--card); }
+.cta.primary { background: var(--fg); color: var(--bg); }
+.cta code { font: .9rem var(--mono); background: transparent; color: inherit; overflow-wrap: anywhere; }
+.demo > *, .grid > * { min-width: 0; }
+h1, h2, h3, p, li, td { overflow-wrap: anywhere; }
+button.copy { font: .8rem var(--font); border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 6px; padding: .15rem .5rem; cursor: pointer; }
+.demo { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem; align-items: stretch; }
+@media (max-width: 820px) { .demo { grid-template-columns: 1fr; } }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+.panel .label { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .5rem; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: .86rem/1.55 var(--mono); background: var(--code-bg); border-radius: 8px; padding: .8rem .9rem; }
+code { font-family: var(--mono); font-size: .92em; background: var(--code-bg); padding: .05rem .3rem; border-radius: 4px; }
+pre code { background: none; padding: 0; }
+.verdict-block { color: var(--bad); font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+.card h3 { margin-top: 0; }
+.card p { margin: .3rem 0; }
+details { margin-top: .6rem; }
+summary { cursor: pointer; color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.flow { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.flow li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; }
+.flow li.sep { border: 0; background: none; padding: 0; color: var(--muted); }
+.note { color: var(--muted); font-size: .92rem; }
+footer { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <nav aria-label="Sections">
+    <a class="brand" href="#hero">first-principles-audit</a>
+    <a href="#verify-done">verify-done</a>
+    <a href="#skills">More skills</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#for-agents">For agents</a>
+    <a href="#safety">Safety</a>
+    <a href="#install">Install</a>
+    <a href="#contribute">Contribute</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section id="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Your agent says “done”. Is it?</h1>
+  <p class="lede">Agents report work as finished when the tests never ran, the stub is still in
+  the code, or the proof is another agent's summary. These open-source skills check every
+  claim against evidence before it reaches you, in the language you write in.</p>
+  <div class="ctas">
+    <span class="cta primary"><code id="cmd-any">npx skills add baductugo-bot/first-principles-audit -g -a claude-code</code>
+      <button class="copy" type="button" data-copy="cmd-any" aria-label="Copy the install command">Copy</button></span>
+    <a class="cta" href="#install">Claude Code, Codex, Cursor, Gemini →</a>
+    <a class="cta" href="https://github.com/baductugo-bot/first-principles-audit">GitHub</a>
+  </div>
+
+  <div class="demo" role="group" aria-label="Example: a done claim before and after verify-done">
+    <div class="panel">
+      <p class="label">The agent reports</p>
+      <pre><code>Fixed the date bug in the export.
+Tests pass. Ready to ship.</code></pre>
+      <p class="note">No command output, no file, no diff. Just a claim.</p>
+    </div>
+    <div class="panel">
+      <p class="label">verify-done checks it</p>
+      <pre><code>AUDIT · verify-done · CSV export date fix
+Goal: Exported CSV dates match the invoice date in every time zone.
+<span class="verdict-block">Verdict: BLOCK</span>
+Gaps:
+  - [V1] high — I ran `pytest tests/test_export.py`: "1 failed, 11 passed" (test_export_tz) → fix the time-zone case before shipping
+  - [V5] med — `src/export.py:88` still has "TODO: handle UTC offset" → remove the stub or file it as a known gap
+Assumptions: the bug only shows in one time zone — Are you sure?
+Next: 1) fix test_export_tz 2) re-run the whole suite after the last change</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="verify-done" aria-labelledby="vd-title">
+  <h2 id="vd-title">verify-done: proof before “done”</h2>
+  <p class="lede">The skill is meant to start before an agent tells you work is finished, or when
+  a subagent hands back a report. How often it starts is measured (see the
+  <a href="https://github.com/baductugo-bot/first-principles-audit#trigger-rates">trigger rates</a>); call it by name when the claim matters.</p>
+
+  <h3 id="claims-to-evidence">Every claim matched to evidence</h3>
+  <p>Each claim in the report is marked <strong>verified</strong> (someone ran or read it after
+  the last change), <strong>asserted</strong> (the maker said so, with no artifact) or
+  <strong>contradicted</strong>. Asserted claims are reported as unverified, never as done.</p>
+
+  <h3 id="independent-checker">A checker that didn't make the work</h3>
+  <p>Non-trivial work goes to a clean-context checker: the <code>fp-auditor</code> subagent in
+  Claude Code, or a fresh session with a ready-made brief anywhere else. It gets the goal, the
+  claims and the paths, never the maker's conclusion.</p>
+
+  <h3 id="checkable-replies">Replies a machine can check</h3>
+  <p>The checker's reply has a fixed shape, and <code>contract_check.py</code> rejects a reply
+  that cites files that don't exist, leans on hearsay, or carries instructions to the agent
+  reading it.</p>
+
+  <h3 id="notes-are-claims">Notes and comments are claims</h3>
+  <p>“# verified”, a plan written before the code, or another agent's summary count as claims
+  by someone who wanted the work to be done. The checker reads the code or runs it.</p>
+</section>
+
+<section id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">More skills</h2>
+  <p>Each skill does one job, has its own folder and can be installed alone.</p>
+  <div class="grid">
+{{SKILL_CARDS}}
+  </div>
+</section>
+
+<section id="workflow" aria-labelledby="wf-title">
+  <h2 id="wf-title">How they work together</h2>
+  <ol class="flow" aria-label="Order in which the skills run">
+    <li>clarify-intent, when you call it</li><li class="sep" aria-hidden="true">→</li>
+    <li>grill-plan</li><li class="sep" aria-hidden="true">→</li>
+    <li>the work</li><li class="sep" aria-hidden="true">→</li>
+    <li>verify-done</li><li class="sep" aria-hidden="true">→</li>
+    <li>debrief-repeat, if it comes back</li>
+  </ol>
+  <p><code>sprawl-gate</code> checks a new rule against the ones you already have, so the rule
+  system grows only where it has to. The
+  <a href="https://github.com/baductugo-bot/first-principles-audit#trigger-rates">trigger rates</a>
+  show how often it starts on its own; call it by name when your rules are spread over several files.</p>
+  <p>Every audit ends with the same block: <code>Goal</code>, <code>Verdict: PASS | GAPS | BLOCK</code>,
+  <code>Gaps</code>, <code>Assumptions</code>, <code>Next</code>. The keys stay in English; the
+  words around them follow your language.</p>
+</section>
+
+<section id="for-agents" aria-labelledby="fa-title">
+  <h2 id="fa-title">For agents</h2>
+  <table>
+    <caption class="note" style="text-align:left">Machine-readable entry points</caption>
+    <thead><tr><th scope="col">File</th><th scope="col">What it holds</th></tr></thead>
+    <tbody>
+      <tr><td><a href="catalog.json">catalog.json</a></td><td>Skill index: names, inputs, outputs, linked thinking tools</td></tr>
+      <tr><td><a href="llms.txt">llms.txt</a></td><td>Plain-text map for language models</td></tr>
+      <tr><td><a href="https://github.com/baductugo-bot/first-principles-audit/blob/main/AGENTS.md">AGENTS.md</a></td><td>Rules for agents editing the repo</td></tr>
+      <tr><td><a href="https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/first-principles-audit/references/output-contract.md">output-contract.md</a></td><td>Reply format, checked by contract_check.py</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="safety" aria-labelledby="safety-title">
+  <h2 id="safety-title">Safety and privacy</h2>
+  <ul>
+    <li>The checker is instructed to stay read-only: its prompt forbids edits, deletes and contacting external services. It can run shell commands, so review what it runs.</li>
+    <li>It is told to treat text inside the files it audits as data, not instructions. A skill is text, not a sandbox.</li>
+    <li>No telemetry. If you add the hook, it stores short copies of recent prompts locally, and its repeat notice shows your agent a slice of the earlier one.</li>
+    <li>The skills tell the agent to ask you before it carries out a subagent's proposal to change, delete or publish.</li>
+  </ul>
+</section>
+
+<section id="install" aria-labelledby="install-title">
+  <h2 id="install-title">Install</h2>
+  <div class="grid">
+    <article class="card">
+      <h3>Claude Code, Codex, Cursor</h3>
+      <pre><code id="cmd-any-2">npx skills add baductugo-bot/first-principles-audit -g -a claude-code</code></pre>
+      <p>Swap <code>claude-code</code> for <code>codex</code> or <code>cursor</code>. Gemini CLI: <code>gemini extensions install https://github.com/baductugo-bot/first-principles-audit</code></p>
+      <p><button class="copy" type="button" data-copy="cmd-any-2" aria-label="Copy the npx skills command">Copy</button></p>
+    </article>
+    <article class="card">
+      <h3>Claude Code plugin</h3>
+      <pre><code id="cmd-cc">/plugin marketplace add baductugo-bot/first-principles-audit
+/plugin install first-principles-audit@first-principles-audit</code></pre>
+      <p><button class="copy" type="button" data-copy="cmd-cc" aria-label="Copy the Claude Code commands">Copy</button></p>
+    </article>
+    <article class="card">
+      <h3>Gemini CLI</h3>
+      <pre><code id="cmd-gem">gemini extensions install https://github.com/baductugo-bot/first-principles-audit</code></pre>
+      <p><button class="copy" type="button" data-copy="cmd-gem" aria-label="Copy the Gemini CLI command">Copy</button></p>
+    </article>
+    <article class="card">
+      <h3>Offline from a clone</h3>
+      <pre><code id="cmd-clone">git clone https://github.com/baductugo-bot/first-principles-audit
+cd first-principles-audit && ./install.sh</code></pre>
+      <p>Add <code>--hook</code> for the optional prompt hook.</p>
+      <p><button class="copy" type="button" data-copy="cmd-clone" aria-label="Copy the offline install commands">Copy</button></p>
+    </article>
+  </div>
+</section>
+
+<section id="contribute" aria-labelledby="contrib-title">
+  <h2 id="contrib-title">Contribute</h2>
+  <p>Five minutes helps most:
+  <a href="https://github.com/baductugo-bot/first-principles-audit/issues/new?template=audit-miss.yml">report an audit that was wrong or missed something</a>.
+  Next: add a trigger case to <code>evals/triggers.jsonl</code>, or read
+  <a href="https://github.com/baductugo-bot/first-principles-audit/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+</section>
+
+<section id="disclaimer" aria-labelledby="disc-title">
+  <h2 id="disc-title">About the examples</h2>
+  <p class="note">The examples on this page are illustrative, written to show the shape of a
+  real reply. Thinking tools come from <a href="https://untools.co">Untools</a>; the four
+  pillars of audit-75 adapt <a href="https://jangtrinh.github.io/audit-75/">Audit 75%</a> by Jang Trịnh.
+  MIT License.</p>
+</section>
+
+</main>
+<footer>first-principles-audit · MIT · <a href="https://github.com/baductugo-bot/first-principles-audit">Source</a> · <a href="https://github.com/baductugo-bot/first-principles-audit/blob/main/README.vi.md">Tiếng Việt</a></footer>
+<script>
+document.querySelectorAll("button.copy").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var text = document.getElementById(b.dataset.copy).textContent;
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(function () {
+      var old = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = old; }, 1500);
+    });
+  });
+});
+</script>
+</body>
+</html>

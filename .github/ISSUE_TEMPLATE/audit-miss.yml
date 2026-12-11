@@ -1,0 +1,46 @@
+name: An audit was wrong or missed something
+description: A skill flagged a problem that wasn't real, missed one that was, or didn't start when it should have.
+labels: ["audit-miss"]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill?
+      options: [verify-done, clarify-intent, grill-plan, debrief-repeat, first-principles-coach, sprawl-gate, audit-75, first-principles-audit (router), not sure]
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - It flagged something that was fine (false alarm)
+        - It missed a real problem
+        - It didn't start when it should have
+        - It started when it shouldn't have
+        - The reply was in the wrong language or tone
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: The prompt or claim it saw
+      description: Remove anything private. A short excerpt is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it replied
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should have done, and how you know
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Agent and install method
+      placeholder: "Claude Code, plugin / Codex, npx skills / ..."

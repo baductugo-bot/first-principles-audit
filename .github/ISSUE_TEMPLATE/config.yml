@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/baductugo-bot/first-principles-audit/discussions
+    about: Ask how to use a skill or share how you use it.
+  - name: Report a security problem privately
+    url: https://github.com/baductugo-bot/first-principles-audit/security/advisories/new
+    about: Do not open a public issue for a vulnerability; see SECURITY.md.

@@ -6,7 +6,8 @@
   "plugins": [
     {
       "name": "first-principles-audit",
-      "source": "./"
+      "source": "./",
+      "description": "Agent skills that check prompts, plans and done claims against evidence before work ships, and keep agent-built rule systems from sprawling."
     }
   ]
 }

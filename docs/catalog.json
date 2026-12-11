@@ -1,0 +1,111 @@
+{
+  "schema": "fp-audit.catalog/v1",
+  "repo": "https://github.com/baductugo-bot/first-principles-audit",
+  "install": {
+    "skills_cli": "npx skills add baductugo-bot/first-principles-audit -g -a <agent>",
+    "gemini_cli": "gemini extensions install https://github.com/baductugo-bot/first-principles-audit",
+    "one_skill": "npx skills add baductugo-bot/first-principles-audit --skill <name>",
+    "claude_code": [
+      "/plugin marketplace add baductugo-bot/first-principles-audit",
+      "/plugin install first-principles-audit@first-principles-audit"
+    ],
+    "offline": "git clone the repo, then ./install.sh",
+    "approval": "An agent asks the user before running any install command; skills_cli with -g and gemini_cli install for the whole user account."
+  },
+  "output_contract": "skills/first-principles-audit/references/output-contract.md",
+  "skills": [
+    {
+      "name": "audit-75",
+      "path": "skills/audit-75/SKILL.md",
+      "description": "Scores a whole workflow, an agent run or a person's recent AI practice on 16 checks in four pillars (craft, AI operating discipline, compounding lessons, first-principles verification), with a 75% floor and a rule that unproven top scores count as low. Use when the user asks to score, grade, benchmark or rate how they or their agents work, says \"audit-75\", \"chấm điểm\", \"đánh giá quy trình\", \"how mature is my setup\", or wants a remediation plan for the weakest pillar.",
+      "input": "the workflow, agent run or practice to score, and the evidence for it: repos, commands, logs, links.",
+      "output": "a score per check with its evidence, the total against the floor, the weakest pillar and its remediation plan. Ends with the audit block.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/decision-matrix/"
+      ]
+    },
+    {
+      "name": "clarify-intent",
+      "path": "skills/clarify-intent/SKILL.md",
+      "description": "Reviews a fuzzy prompt or request before work starts and turns it into one goal, with at most one sharp question that names the candidates, or a stated assumption when one small target fits. Use when the user asks for it (\"review my prompt\", \"is this prompt clear?\", \"what would you ask before doing this?\", \"chưa rõ\", \"mơ hồ\", \"hiểu ý tôi không\", \"review prompt này giúp\", \"这个需求清楚吗\") or before handing a fuzzy request (\"make it better\", \"làm cho trang này đẹp hơn đi\", \"把这个页面优化一下\") to another agent or a long unattended run. Claude Code may already hold back when several files fit a vague prompt (see the pack's trigger rates), so this skill is called by name rather than starting on every vague prompt.",
+      "input": "a prompt, a ticket or a request, plus the conversation and repo around it.",
+      "output": "either a one-line statement of the goal and assumption followed by the work, or the goal, what is known, inferred and missing, and one question with 2–3 named options. A question ends with the audit block.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/abstraction-laddering/",
+        "https://untools.co/ladder-of-inference/"
+      ]
+    },
+    {
+      "name": "debrief-repeat",
+      "path": "skills/debrief-repeat/SKILL.md",
+      "description": "Debriefs a repeated request or a fix that failed twice, names what the earlier attempts kept missing, and changes the approach instead of retrying. Use proactively, before redoing anything, when the user asks for the same thing again or sounds frustrated that it is still not right, with words such as \"again\", \"still wrong\", \"it's still broken\", \"I already told you twice\", \"as I said\", \"lại sai\", \"vẫn sai\", \"vẫn chưa được\", \"làm lại\", \"tôi đã bảo rồi\", when the same approach failed twice, or when the repeat-intent hook injects a REPEAT notice.",
+      "input": "the earlier ask or asks, the current one, and what was done in between.",
+      "output": "the asks side by side, the missed point, the wrong assumption and how it will be checked this time, then the work itself. Ends with the audit block.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/first-principles/",
+        "https://untools.co/iceberg-model/"
+      ]
+    },
+    {
+      "name": "first-principles-audit",
+      "path": "skills/first-principles-audit/SKILL.md",
+      "description": "Router and shared principles for the first-principles audit pack. It checks prompts, plans, agent \"done\" claims and agent-built rule systems against evidence, asks \"are you sure?\" about every claim, and replies in the user's language. Use proactively when a plan has no acceptance check, an agent or subagent says done without proof, the user repeats the same ask, work drifts from the end goal, or someone is about to add a rule, skill, agent or hook. Also use when the user asks for a prompt review, how to use this pack or which audit fits. It picks one of clarify-intent, grill-plan, verify-done, debrief-repeat, first-principles-coach, sprawl-gate or audit-75. Triggers include audit, review my prompt, debrief, are you sure, first principles, untools, mơ hồ, chưa rõ, lại sai, vẫn sai, tư vấn, phản biện, dọn skill, trùng lặp, mâu thuẫn, 审核, 第一性原理.",
+      "input": "",
+      "output": "",
+      "router": true,
+      "thinking_tools": []
+    },
+    {
+      "name": "first-principles-coach",
+      "path": "skills/first-principles-coach/SKILL.md",
+      "description": "Coaches a person through a problem, goal or belief with the First Principles method (Five Whys, Socratic questions), one or two questions per turn, so they do the thinking. Picks other Untools thinking tools when they fit better. Use when the user wants to think something through, practise first-principles thinking, challenge their assumptions, or get advice on a decision, and when they say \"help me think\", \"coach me\", \"first principles\", \"untools\", \"tư duy nguyên bản\", \"mổ xẻ vấn đề\", \"phản biện giả định\", \"tư vấn giúp\" or \"第一性原理\".",
+      "input": "a problem, goal, decision or belief the person wants to think through.",
+      "output": "a back-and-forth of 1–2 questions per turn, then the truths that survived, the assumptions that fell, a rebuilt option and a short debrief.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/first-principles/"
+      ]
+    },
+    {
+      "name": "grill-plan",
+      "path": "skills/grill-plan/SKILL.md",
+      "description": "Finds the holes in a plan, spec or task list before anyone executes it, then patches the top 1–3 as concrete steps. Use proactively when a plan is about to run and lacks acceptance criteria, non-goals, a test of its main assumption, an order of steps, a rollback, or a final check after the last change. Use when the user asks \"is this plan solid?\", \"what am I missing?\", \"grill my plan\", \"review my spec\", \"kế hoạch này có lỗ hổng gì\", \"phản biện plan\" or \"stress-test this\".",
+      "input": "a plan, spec, task list or design note, and the end goal it serves.",
+      "output": "the failed checks with evidence, and the smallest patch for the top 1–3, written as plan steps. Ends with the audit block.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/cynefin-framework/",
+        "https://untools.co/inversion/",
+        "https://untools.co/issue-trees/",
+        "https://untools.co/second-order-thinking/"
+      ]
+    },
+    {
+      "name": "sprawl-gate",
+      "path": "skills/sprawl-gate/SKILL.md",
+      "description": "Checks a rule before it is written. Use it first whenever the user asks to add a rule or instruction to CLAUDE.md, AGENTS.md or settings, even a one-line one, because the same rule may already live in another rule file such as AGENTS.md, or contradict one there. Also use it before you write a new skill, agent, hook or principle, when skills or rules overlap, duplicate or contradict each other, when two files do the same job from different paths, or when the user says \"too many rules\", \"clean up my skills\", \"refactor rules\", \"thêm rule\", \"dọn skill\", \"trùng lặp\" or \"mâu thuẫn\". It searches for an existing home and asks six questions; for existing sprawl it maps every artifact to one layer and one owner and plans merges.",
+      "input": "a proposed new artifact, or a set of folders that hold skills, agents and rules.",
+      "output": "for a proposal, extend, merge or create, with the home named. For an inventory, duplicates, overlaps, budget overruns and a merge plan. Ends with the audit block.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/balancing-feedback-loop/",
+        "https://untools.co/concept-map/",
+        "https://untools.co/reinforcing-feedback-loop/"
+      ]
+    },
+    {
+      "name": "verify-done",
+      "path": "skills/verify-done/SKILL.md",
+      "description": "Checks a \"done\", \"fixed\", \"tests pass\" or \"ready to ship\" claim against evidence produced after the last change, and hands non-trivial checks to a clean-context checker. Use proactively before you or any agent tells the user work is complete, after a subagent or maker returns a report, before a commit, PR, release or publish, and whenever a report rests on notes, code comments or another agent's summary instead of output you can see. Use when the user asks \"is it really done?\", \"are you sure?\", \"prove it\", \"verify this\", \"check the subagent's work\", \"xong thật chưa\", \"bạn đã chắc chưa\" or \"kiểm tra lại\".",
+      "input": "a claim of completion (yours, a subagent's or a maker's), the end goal, the changed paths, and the acceptance check if one exists.",
+      "output": "each claim marked verified, asserted or contradicted, one re-run check with its output, and a verdict. Ends with the audit block.",
+      "router": false,
+      "thinking_tools": [
+        "https://untools.co/ladder-of-inference/"
+      ]
+    }
+  ]
+}

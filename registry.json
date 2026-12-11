@@ -1,74 +1,411 @@
 {
   "schema": "fp-audit.registry/v1",
   "project": "first-principles-audit",
-  "note": "Every file in this repo is declared here. Validated by skills/first-principles-audit/scripts/registry_check.py (run by tests/run.sh and CI). Contract: references/governance.md §9.",
+  "note": "Every file in this repo is declared here. Validated by skills/sprawl-gate/scripts/registry_check.py (run by tests/run.sh and CI). Contract: skills/sprawl-gate/references/governance.md §9.",
   "actors": [
     "user",
     "contributor",
     "claude-runtime",
     "claude-plugin-runtime",
+    "agent-runtime",
+    "codex-runtime",
+    "cursor-runtime",
+    "gemini-runtime",
     "github-actions",
+    "github-pages",
+    "llm-crawler",
     "git",
     "github"
   ],
   "artifacts": [
     {
-      "id": "capability.skill-router",
+      "id": "capability.router",
       "path": "skills/first-principles-audit/SKILL.md",
       "layer": "capability",
-      "purpose": "Entry point Claude loads: picks the audit mode from trigger signals and fixes the output contract every audit ends with.",
+      "purpose": "Router skill that picks one audit skill from the situation and holds the operating principles, language policy and proactive behaviour shared by the pack.",
       "owns": [
-        "trigger-keywords",
-        "mode-routing",
+        "skill-routing",
         "operating-principles",
-        "output-contract",
+        "language-policy",
         "tone-policy",
-        "proactive-behaviour"
+        "proactive-behaviour",
+        "feedback-invitation"
       ],
       "audience": [
         "claude",
-        "subagents"
+        "agents"
       ],
       "read_by": [
-        "claude-runtime",
-        "capability.fp-auditor"
+        "agent-runtime",
+        "doc.readme",
+        "meta.gemini-context"
       ],
       "verified_by": {
-        "auto": "tests/run.sh",
-        "case": "skill: frontmatter"
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/first-principles-audit/SKILL.md"
       },
       "status": "active"
     },
     {
-      "id": "rule.modes",
-      "path": "skills/first-principles-audit/references/modes.md",
-      "layer": "rule",
-      "purpose": "Step-by-step procedures and checklists for intent, plan, checker and repeat-intent audits (M1 to M4).",
+      "id": "capability.verify-done",
+      "path": "skills/verify-done/SKILL.md",
+      "layer": "capability",
+      "purpose": "Checks completion claims against evidence produced after the last change and hands non-trivial checks to a clean-context checker.",
       "owns": [
-        "m1-intent-procedure",
-        "m2-plan-checklist",
-        "m3-checker-procedure",
-        "m4-repeat-debrief",
+        "done-claim-verification",
+        "checker-dispatch"
+      ],
+      "audience": [
+        "claude",
+        "agents",
+        "subagents"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/verify-done/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.clarify-intent",
+      "path": "skills/clarify-intent/SKILL.md",
+      "layer": "capability",
+      "purpose": "Turns a vague request into one stated goal with known, inferred and missing parts, asking at most one question.",
+      "owns": [
+        "intent-clarification"
+      ],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/clarify-intent/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.grill-plan",
+      "path": "skills/grill-plan/SKILL.md",
+      "layer": "capability",
+      "purpose": "Stress-tests a plan or spec against ten hole checks before execution and patches the worst holes as plan steps.",
+      "owns": [
+        "plan-hole-checklist"
+      ],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/grill-plan/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.debrief-repeat",
+      "path": "skills/debrief-repeat/SKILL.md",
+      "layer": "capability",
+      "purpose": "Debriefs a request the user had to repeat by naming the missed point and the wrong assumption before redoing the work.",
+      "owns": [
+        "repeat-debrief",
         "two-strike-stop"
       ],
       "audience": [
         "claude",
+        "agents"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/debrief-repeat/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.coach",
+      "path": "skills/first-principles-coach/SKILL.md",
+      "layer": "capability",
+      "purpose": "Interactive coaching dialogue that walks a person down to basic truths with Five Whys and Socratic lenses, one or two questions per turn.",
+      "owns": [
+        "coach-workflow",
+        "coach-persona"
+      ],
+      "audience": [
+        "claude",
+        "user"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/first-principles-coach/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.sprawl-gate",
+      "path": "skills/sprawl-gate/SKILL.md",
+      "layer": "capability",
+      "purpose": "Gate that makes each new rule, skill, agent or hook search for an existing home first, and inventories existing sprawl.",
+      "owns": [
+        "sprawl-gate-procedure"
+      ],
+      "audience": [
+        "claude",
+        "agents",
+        "contributor"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/sprawl-gate/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "capability.audit-75",
+      "path": "skills/audit-75/SKILL.md",
+      "layer": "capability",
+      "purpose": "Scored audit entry point that applies the sixteen-check rubric to a workflow and names the weakest pillar.",
+      "owns": [
+        "workflow-scoring"
+      ],
+      "audience": [
+        "claude",
+        "user"
+      ],
+      "read_by": [
+        "agent-runtime",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/audit-75/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "rule.output-contract",
+      "path": "skills/first-principles-audit/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Canonical audit reply block with English keys, verdict meanings and the evidence rule every audit skill ends with.",
+      "owns": [
+        "output-contract",
+        "verdict-semantics"
+      ],
+      "audience": [
+        "claude",
+        "agents",
         "subagents"
       ],
       "read_by": [
-        "capability.skill-router",
-        "capability.fp-auditor"
+        "capability.router",
+        "check.contract",
+        "doc.agents"
       ],
       "verified_by": {
-        "manual": "fp-auditor review before release; its anchors are machine-checked by R4"
+        "auto": "tests/contract_cases.py",
+        "case": "template in skills/first-principles-audit/references/output-contract.md passes"
+      },
+      "status": "active"
+    },
+    {
+      "id": "copy.output-contract.clarify-intent",
+      "path": "skills/clarify-intent/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the output contract so the clarify-intent skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.clarify-intent"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/clarify-intent/references/output-contract.md"
+      },
+      "status": "active",
+      "copy_of": "rule.output-contract"
+    },
+    {
+      "id": "copy.output-contract.grill-plan",
+      "path": "skills/grill-plan/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the output contract so the grill-plan skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.grill-plan"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/grill-plan/references/output-contract.md"
+      },
+      "status": "active",
+      "copy_of": "rule.output-contract"
+    },
+    {
+      "id": "copy.output-contract.verify-done",
+      "path": "skills/verify-done/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the output contract so the verify-done skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.verify-done"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/verify-done/references/output-contract.md"
+      },
+      "status": "active",
+      "copy_of": "rule.output-contract"
+    },
+    {
+      "id": "copy.output-contract.debrief-repeat",
+      "path": "skills/debrief-repeat/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the output contract so the debrief-repeat skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.debrief-repeat"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/debrief-repeat/references/output-contract.md"
+      },
+      "status": "active",
+      "copy_of": "rule.output-contract"
+    },
+    {
+      "id": "copy.output-contract.sprawl-gate",
+      "path": "skills/sprawl-gate/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the output contract so the sprawl-gate skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.sprawl-gate"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/sprawl-gate/references/output-contract.md"
+      },
+      "status": "active",
+      "copy_of": "rule.output-contract"
+    },
+    {
+      "id": "copy.output-contract.audit-75",
+      "path": "skills/audit-75/references/output-contract.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the output contract so the audit-75 skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.audit-75"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/audit-75/references/output-contract.md"
+      },
+      "status": "active",
+      "copy_of": "rule.output-contract"
+    },
+    {
+      "id": "rule.checker-brief",
+      "path": "skills/verify-done/references/checker-brief.md",
+      "layer": "rule",
+      "purpose": "Paste-ready brief for a fresh read-only checker session on runtimes without the fp-auditor agent.",
+      "owns": [
+        "portable-checker-brief"
+      ],
+      "audience": [
+        "claude",
+        "agents",
+        "subagents"
+      ],
+      "read_by": [
+        "capability.verify-done"
+      ],
+      "verified_by": {
+        "auto": "tests/contract_cases.py",
+        "case": "template in skills/verify-done/references/checker-brief.md passes"
+      },
+      "status": "active"
+    },
+    {
+      "id": "rule.governance",
+      "path": "skills/sprawl-gate/references/governance.md",
+      "layer": "rule",
+      "purpose": "Ontology, scope map, gate questions, budgets, lifecycle, conflict resolution and the registry contract that keep agent-built rule systems from sprawling.",
+      "owns": [
+        "artifact-ontology",
+        "scope-map",
+        "sprawl-gate-questions",
+        "growth-budgets",
+        "lifecycle-policy",
+        "conflict-resolution",
+        "refactor-procedure",
+        "registry-contract"
+      ],
+      "audience": [
+        "claude",
+        "subagents",
+        "contributor"
+      ],
+      "read_by": [
+        "capability.sprawl-gate",
+        "doc.contributing"
+      ],
+      "verified_by": {
+        "manual": "fp-auditor sprawl-gate review before release; vocabularies live in registry_check.py"
       },
       "status": "active"
     },
     {
       "id": "check.rubric-75",
-      "path": "skills/first-principles-audit/references/rubric-75.md",
+      "path": "skills/audit-75/references/rubric-75.md",
       "layer": "check",
-      "purpose": "Scoring rubric of four pillars by four checks with the 36 of 48 floor, per-pillar floor and proof downgrade, adapted from audit-75.",
+      "purpose": "Scoring rubric of four pillars by four checks with the floor, per-pillar floor and proof downgrade, adapted from Audit 75%.",
       "owns": [
         "scoring-rubric",
         "floor-rules",
@@ -82,8 +419,7 @@
         "user"
       ],
       "read_by": [
-        "capability.skill-router",
-        "capability.fp-auditor"
+        "capability.audit-75"
       ],
       "verified_by": {
         "manual": "compared line by line with audit-75 data.js v1.0.0"
@@ -91,58 +427,101 @@
       "status": "active"
     },
     {
-      "id": "capability.coach",
-      "path": "skills/first-principles-audit/references/coach-mode.md",
-      "layer": "capability",
-      "purpose": "Interactive First Principles coaching dialogue with Five Whys, Socratic lenses and the deadpan Vietnamese persona.",
+      "id": "rule.thinking-tools",
+      "path": "skills/first-principles-coach/references/thinking-tools.md",
+      "layer": "rule",
+      "purpose": "Map from the question a person is asking to the Untools thinking tool that fits it, with links and no copied content.",
       "owns": [
-        "coach-workflow",
-        "coach-persona"
+        "thinking-tool-map"
       ],
       "audience": [
-        "claude"
+        "claude",
+        "user"
       ],
       "read_by": [
-        "capability.skill-router"
+        "capability.coach"
       ],
       "verified_by": {
-        "manual": "live coaching conversation trial"
+        "manual": "tool list compared with the untools.co index on 2026-12-10"
       },
       "status": "active"
     },
     {
-      "id": "rule.governance",
-      "path": "skills/first-principles-audit/references/governance.md",
-      "layer": "rule",
-      "purpose": "Ontology, scope map, sprawl gate, budgets, lifecycle, conflict resolution and the registry contract that keep agent-built rule systems from sprawling.",
+      "id": "check.contract",
+      "path": "skills/verify-done/scripts/contract_check.py",
+      "layer": "check",
+      "purpose": "Validates one agent's audit reply against the output contract so a malformed or hearsay-only report is rejected before anyone acts on it.",
       "owns": [
-        "artifact-ontology",
-        "scope-map",
-        "sprawl-gate",
-        "growth-budgets",
-        "lifecycle-policy",
-        "conflict-resolution",
-        "refactor-procedure",
-        "registry-contract"
+        "inter-agent-reply-validation"
       ],
       "audience": [
         "claude",
         "subagents",
+        "ci"
+      ],
+      "read_by": [
+        "capability.verify-done",
+        "capability.fp-auditor"
+      ],
+      "verified_by": {
+        "auto": "tests/contract_cases.py",
+        "case": "real round-3 reply"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "contract_check.py"
+      ]
+    },
+    {
+      "id": "check.report-format",
+      "path": "skills/sprawl-gate/scripts/_report.py",
+      "layer": "check",
+      "purpose": "Single implementation of the finding format, JSON output and exit code shared by the check scripts.",
+      "owns": [
+        "check-report-format"
+      ],
+      "audience": [
+        "claude",
         "contributor"
       ],
       "read_by": [
-        "capability.skill-router",
-        "capability.fp-auditor",
-        "doc.contributing"
+        "check.registry"
       ],
       "verified_by": {
-        "manual": "fp-auditor M6 review before release; vocabularies mirrored as facts"
+        "auto": "tests/contract_cases.py",
+        "case": "json output via _report.py emit"
       },
-      "status": "active"
+      "status": "active",
+      "mentioned_as": [
+        "_report",
+        "_report.py"
+      ]
+    },
+    {
+      "id": "copy.report-format.verify-done",
+      "path": "skills/verify-done/scripts/_report.py",
+      "layer": "check",
+      "purpose": "Generated copy of the report helper so the verify-done skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude"
+      ],
+      "read_by": [
+        "check.contract"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/verify-done/scripts/_report.py"
+      },
+      "status": "active",
+      "copy_of": "check.report-format",
+      "mentioned_as": [
+        "_report"
+      ]
     },
     {
       "id": "check.inventory",
-      "path": "skills/first-principles-audit/scripts/inventory.py",
+      "path": "skills/sprawl-gate/scripts/inventory.py",
       "layer": "check",
       "purpose": "Discovers skills, agents and instruction files across many roots and reports duplicate names, overlapping descriptions, budget overruns and broken links.",
       "owns": [
@@ -157,46 +536,27 @@
         "user"
       ],
       "read_by": [
-        "capability.skill-router",
-        "rule.governance",
-        "check.registry"
+        "capability.sprawl-gate",
+        "check.registry",
+        "check.selftest"
       ],
       "verified_by": {
         "auto": "tests/run.sh",
         "case": "inventory: diverged duplicate name"
       },
-      "status": "active"
-    },
-    {
-      "id": "check.repeat-intent-hook",
-      "path": "skills/first-principles-audit/scripts/repeat_intent.py",
-      "layer": "check",
-      "purpose": "Optional UserPromptSubmit hook that notices a repeated or vague prompt and injects a notice telling Claude to run M4 or M1.",
-      "owns": [
-        "repeat-intent-detection",
-        "vague-intent-detection",
-        "hook-local-state"
-      ],
-      "audience": [
-        "claude-runtime"
-      ],
-      "read_by": [
-        "distribution.installer",
-        "capability.skill-router"
-      ],
-      "verified_by": {
-        "auto": "tests/run.sh",
-        "case": "hook: similar prompt flagged"
-      },
-      "status": "active"
+      "status": "active",
+      "mentioned_as": [
+        "inventory.py"
+      ]
     },
     {
       "id": "check.registry",
-      "path": "skills/first-principles-audit/scripts/registry_check.py",
+      "path": "skills/sprawl-gate/scripts/registry_check.py",
       "layer": "check",
-      "purpose": "Validates one repository's registry file for coverage, unique concern owners, real reader links, mirrored facts and lifecycle pointers.",
+      "purpose": "Validates one repository's registry file for coverage, unique concern owners, real reader links, mirrored facts, lifecycle pointers and derived copies.",
       "owns": [
-        "registry-validation"
+        "registry-validation",
+        "registry-vocabularies"
       ],
       "audience": [
         "ci",
@@ -204,9 +564,9 @@
         "claude"
       ],
       "read_by": [
+        "capability.sprawl-gate",
         "check.selftest",
-        "rule.governance",
-        "capability.skill-router"
+        "doc.agents"
       ],
       "verified_by": {
         "auto": "tests/registry_negative.py",
@@ -218,51 +578,80 @@
       ]
     },
     {
-      "id": "check.contract",
-      "path": "skills/first-principles-audit/scripts/contract_check.py",
+      "id": "check.repeat-intent-hook",
+      "path": "skills/debrief-repeat/scripts/repeat_intent.py",
       "layer": "check",
-      "purpose": "Validates one agent's audit reply against the output contract so a malformed or hearsay-only report is rejected before anyone acts on it.",
+      "purpose": "Optional UserPromptSubmit hook that notices a repeated or vague prompt and injects a notice: debrief the repeat, or ask one question before guessing.",
       "owns": [
-        "inter-agent-reply-validation"
+        "repeat-intent-detection",
+        "vague-intent-detection",
+        "hook-local-state"
       ],
       "audience": [
-        "claude",
-        "subagents",
+        "claude-runtime"
+      ],
+      "read_by": [
+        "capability.debrief-repeat",
+        "distribution.installer"
+      ],
+      "verified_by": {
+        "auto": "tests/run.sh",
+        "case": "hook: similar prompt flagged"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "repeat_intent.py"
+      ]
+    },
+    {
+      "id": "check.build",
+      "path": "scripts/build.py",
+      "layer": "check",
+      "purpose": "Writes the shared copies, the skill catalog and llms.txt from their sources and lints that every skill folder is self-contained.",
+      "owns": [
+        "generated-files",
+        "skill-layout-lint",
+        "skill-catalog",
+        "runtime-manifests"
+      ],
+      "audience": [
+        "contributor",
         "ci"
       ],
       "read_by": [
-        "capability.skill-router",
-        "rule.modes",
-        "capability.fp-auditor"
+        "check.selftest",
+        "doc.agents",
+        "check.layout"
       ],
       "verified_by": {
-        "auto": "tests/contract_cases.py",
-        "case": "real round-3 reply"
+        "auto": "tests/layout_cases.py",
+        "case": "layout planted: path leaves the skill folder"
       },
-      "status": "active"
+      "status": "active",
+      "mentioned_as": [
+        "build.py"
+      ]
     },
     {
-      "id": "check.report-format",
-      "path": "skills/first-principles-audit/scripts/_report.py",
+      "id": "tool.adoption",
+      "path": "scripts/adoption.py",
       "layer": "check",
-      "purpose": "Single implementation of the finding format, JSON output and exit code shared by the check scripts.",
+      "purpose": "Reads public GitHub numbers for this repo and prints the reach, fork, clone and contribution funnel without sending anything.",
       "owns": [
-        "check-report-format"
+        "adoption-metrics"
       ],
       "audience": [
-        "claude",
+        "user",
         "contributor"
       ],
       "read_by": [
-        "check.registry",
-        "check.contract"
-      ],
-      "mentioned_as": [
-        "_report"
+        "user",
+        "doc.agents",
+        "check.tools-cases"
       ],
       "verified_by": {
-        "auto": "tests/contract_cases.py",
-        "case": "json output via _report.py emit"
+        "auto": "tests/tools_cases.py",
+        "case": "adoption: fork rate is new forks per unique visitor"
       },
       "status": "active"
     },
@@ -270,7 +659,7 @@
       "id": "capability.fp-auditor",
       "path": "agents/fp-auditor.md",
       "layer": "capability",
-      "purpose": "Read-only subagent with a clean context that plays the Checker role and returns only the output contract block.",
+      "purpose": "Read-only Claude Code subagent with a clean context that plays the checker role and returns only the output contract block.",
       "owns": [
         "independent-checker-role"
       ],
@@ -279,26 +668,151 @@
         "subagents"
       ],
       "read_by": [
-        "capability.skill-router",
-        "distribution.installer"
-      ],
-      "mentioned_as": [
-        "fp-auditor"
+        "claude-plugin-runtime",
+        "distribution.installer",
+        "capability.verify-done"
       ],
       "verified_by": {
-        "manual": "used as the release checker before v1.0.0"
+        "manual": "used as the release checker"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "fp-auditor"
+      ]
+    },
+    {
+      "id": "generated.catalog",
+      "path": "catalog.json",
+      "layer": "doc",
+      "purpose": "Machine-readable index of every skill with description, input, output and thinking tools, for agents that clone the repo.",
+      "owns": [],
+      "audience": [
+        "agents"
+      ],
+      "read_by": [
+        "llm-crawler",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: catalog.json"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "generated.docs-catalog",
+      "path": "docs/catalog.json",
+      "layer": "doc",
+      "purpose": "Copy of the skill index served by the demo site so crawlers of the site get the same data.",
+      "owns": [],
+      "audience": [
+        "agents"
+      ],
+      "read_by": [
+        "github-pages",
+        "page.demo"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: docs/catalog.json"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "generated.llms",
+      "path": "docs/llms.txt",
+      "layer": "doc",
+      "purpose": "Short llms.txt index of skills and docs served at the root of the demo site for language models.",
+      "owns": [],
+      "audience": [
+        "agents"
+      ],
+      "read_by": [
+        "llm-crawler",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: docs/llms.txt"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "page.demo-template",
+      "path": "scripts/demo.template.html",
+      "layer": "doc",
+      "purpose": "Hand-written template of the demo page that puts the done-claim check first and leaves a slot for the generated skill cards.",
+      "owns": [
+        "demo-page"
+      ],
+      "audience": [
+        "user",
+        "agents"
+      ],
+      "read_by": [
+        "check.build"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: scripts/demo.template.html keeps one skill-card slot"
       },
       "status": "active"
     },
     {
-      "id": "distribution.installer",
-      "path": "install.sh",
-      "layer": "distribution",
-      "purpose": "Manual installer that symlinks the skill and agent into global config dirs and is the only channel that adds or removes the hook.",
+      "id": "page.demo",
+      "path": "docs/index.html",
+      "layer": "doc",
+      "purpose": "Built demo page served by GitHub Pages with skill cards taken from each SKILL.md and example prompts from the trigger cases.",
+      "owns": [],
+      "audience": [
+        "user",
+        "agents"
+      ],
+      "read_by": [
+        "github-pages",
+        "user"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: docs/index.html"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "doc.readme",
+      "path": "README.md",
+      "layer": "doc",
+      "purpose": "English entry point for people: the promise, a before and after example, install per runtime, skills, triggering, language and contribution paths.",
       "owns": [
-        "manual-install",
-        "hook-install",
-        "uninstall"
+        "readme",
+        "install-instructions",
+        "trigger-explanation"
+      ],
+      "audience": [
+        "user",
+        "contributor"
+      ],
+      "read_by": [
+        "github",
+        "user"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/verify-done/SKILL.md"
+      },
+      "status": "active"
+    },
+    {
+      "id": "doc.readme-vi",
+      "path": "README.vi.md",
+      "layer": "doc",
+      "purpose": "Vietnamese summary of the readme with install, the skill table and how to report a wrong audit.",
+      "owns": [
+        "readme-vietnamese"
       ],
       "audience": [
         "user"
@@ -307,56 +821,264 @@
         "doc.readme"
       ],
       "verified_by": {
-        "auto": "tests/install_edge.py",
-        "case": "hook twice"
+        "auto": "tests/layout_cases.py",
+        "case": "layout: skills/grill-plan/SKILL.md"
       },
       "status": "active"
     },
     {
-      "id": "distribution.plugin",
-      "path": ".claude-plugin/plugin.json",
-      "layer": "distribution",
-      "purpose": "Claude Code plugin manifest naming this package and its version so the runtime can load the skill and agent without the hook.",
+      "id": "doc.agents",
+      "path": "AGENTS.md",
+      "layer": "doc",
+      "purpose": "Repo map and change rules for AI agents that read or modify this repository.",
       "owns": [
-        "plugin-metadata",
-        "repo-description-source"
+        "agent-contributor-rules"
       ],
       "audience": [
-        "claude-plugin-runtime"
+        "agents",
+        "claude"
       ],
       "read_by": [
-        "claude-plugin-runtime"
+        "agent-runtime",
+        "meta.claude-context"
       ],
       "verified_by": {
-        "manual": "claude plugin validate . (needs the claude CLI, so not in CI)"
+        "manual": "reviewed against tests/run.sh steps at release"
       },
       "status": "active"
     },
     {
-      "id": "distribution.marketplace",
-      "path": ".claude-plugin/marketplace.json",
-      "layer": "distribution",
-      "purpose": "Single-entry marketplace listing so users can add this repo with the plugin marketplace command.",
+      "id": "meta.claude-context",
+      "path": "CLAUDE.md",
+      "layer": "meta",
+      "purpose": "One-line import so Claude Code sessions in this repo load AGENTS.md.",
       "owns": [
-        "marketplace-listing"
+        "claude-context-import"
       ],
       "audience": [
-        "claude-plugin-runtime"
+        "claude"
       ],
       "read_by": [
-        "claude-plugin-runtime",
+        "claude-runtime"
+      ],
+      "verified_by": {
+        "manual": "opened a Claude Code session in the repo"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.gemini-context",
+      "path": "GEMINI.md",
+      "layer": "distribution",
+      "purpose": "One-line import of the router skill, loaded as context by the Gemini CLI.",
+      "owns": [
+        "gemini-context-import"
+      ],
+      "audience": [
+        "agents"
+      ],
+      "read_by": [
+        "gemini-runtime",
+        "distribution.gemini"
+      ],
+      "verified_by": {
+        "manual": "not run in Gemini CLI here; format copied from published extensions"
+      },
+      "status": "active"
+    },
+    {
+      "id": "doc.contributing",
+      "path": "CONTRIBUTING.md",
+      "layer": "doc",
+      "purpose": "How to submit: contribution sizes from a five-minute report to a new skill, and the steps a pull request must pass.",
+      "owns": [
+        "contribution-process"
+      ],
+      "audience": [
+        "contributor"
+      ],
+      "read_by": [
         "doc.readme"
       ],
       "verified_by": {
-        "manual": "claude plugin validate . (needs the claude CLI, so not in CI)"
+        "manual": "followed while building this release"
       },
       "status": "active"
+    },
+    {
+      "id": "meta.changelog",
+      "path": "CHANGELOG.md",
+      "layer": "meta",
+      "purpose": "Release history and the source of the version number.",
+      "owns": [
+        "release-history"
+      ],
+      "audience": [
+        "user",
+        "contributor"
+      ],
+      "read_by": [
+        "contributor"
+      ],
+      "verified_by": {
+        "manual": "written at release"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.license",
+      "path": "LICENSE",
+      "layer": "meta",
+      "purpose": "MIT license text for the whole repository.",
+      "owns": [
+        "license-text"
+      ],
+      "audience": [
+        "user",
+        "contributor"
+      ],
+      "read_by": [
+        "doc.readme"
+      ],
+      "verified_by": {
+        "manual": "standard MIT text"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.gitignore",
+      "path": ".gitignore",
+      "layer": "meta",
+      "purpose": "Keeps caches and local inventory reports out of git.",
+      "owns": [
+        "ignored-files"
+      ],
+      "audience": [
+        "git"
+      ],
+      "read_by": [
+        "git"
+      ],
+      "verified_by": {
+        "manual": "git status"
+      },
+      "status": "active"
+    },
+    {
+      "id": "meta.registry",
+      "path": "registry.json",
+      "layer": "meta",
+      "purpose": "The contract of every file in this repo, validated by the registry check.",
+      "owns": [
+        "file-contracts"
+      ],
+      "audience": [
+        "ci",
+        "contributor",
+        "claude"
+      ],
+      "read_by": [
+        "check.registry",
+        "doc.agents"
+      ],
+      "verified_by": {
+        "auto": "tests/run.sh",
+        "case": "registry: repo passes its own contract"
+      },
+      "status": "active"
+    },
+    {
+      "id": "eval.triggers",
+      "path": "evals/triggers.jsonl",
+      "layer": "check",
+      "purpose": "Trigger cases in three languages listing which skills may start for each prompt, including prompts where none should.",
+      "owns": [
+        "trigger-cases"
+      ],
+      "audience": [
+        "contributor",
+        "ci"
+      ],
+      "read_by": [
+        "check.trigger-runner",
+        "check.layout"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "trigger cases include negatives"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.trigger-runner",
+      "path": "evals/run_triggers.py",
+      "layer": "check",
+      "purpose": "Runs the trigger cases against a live Claude Code login and reports hits, misses and false starts per case.",
+      "owns": [
+        "trigger-measurement"
+      ],
+      "audience": [
+        "contributor"
+      ],
+      "read_by": [
+        "doc.contributing",
+        "check.tools-cases"
+      ],
+      "verified_by": {
+        "auto": "tests/tools_cases.py",
+        "case": "triggers: skill calls read from stream-json"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.redact",
+      "path": "evals/redact.py",
+      "layer": "check",
+      "purpose": "Masks the closed set of personal details (user and host names, emails, temp roots, user folders) in the reply and diff text that trigger evals save; also re-masks saved results in place.",
+      "owns": [
+        "saved-text-redaction"
+      ],
+      "audience": [
+        "contributor"
+      ],
+      "read_by": [
+        "check.trigger-runner",
+        "check.tools-cases"
+      ],
+      "verified_by": {
+        "auto": "tests/tools_cases.py",
+        "case": "triggers: redact.masked() hides every user name, email and temp folder in any shape a reply has used"
+      },
+      "status": "active"
+    },
+    {
+      "id": "eval.results",
+      "path": "evals/results.json",
+      "layer": "check",
+      "purpose": "Saved trigger-eval results with a fingerprint of every eval input file and case, from which the README rate table is printed.",
+      "owns": [
+        "trigger-rate-evidence"
+      ],
+      "audience": [
+        "contributor",
+        "user"
+      ],
+      "read_by": [
+        "check.build",
+        "check.layout"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "trigger rates: evals/results.json was measured on today's skill, agent, plugin and runner files and cases"
+      },
+      "status": "active",
+      "generated_by": "check.trigger-runner"
     },
     {
       "id": "check.selftest",
       "path": "tests/run.sh",
       "layer": "check",
-      "purpose": "Single test entry point running script regression cases and the registry check against this repository.",
+      "purpose": "Single offline test entry point that runs every script regression, layout, contract, installer and registry case.",
       "owns": [
         "test-entry-point",
         "script-regression-tests"
@@ -373,6 +1095,48 @@
       "verified_by": {
         "auto": ".github/workflows/test.yml",
         "case": "bash tests/run.sh"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.layout",
+      "path": "tests/layout_cases.py",
+      "layer": "check",
+      "purpose": "Cases proving each shipped skill is listed, triggered and lint-clean, generated files are current, and planted layout errors are caught.",
+      "owns": [
+        "layout-cases"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.selftest"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "layout planted: clean fixture has no problem"
+      },
+      "status": "active"
+    },
+    {
+      "id": "check.tools-cases",
+      "path": "tests/tools_cases.py",
+      "layer": "check",
+      "purpose": "Offline cases for the adoption funnel and the trigger runner, fed canned GitHub answers and a canned agent transcript.",
+      "owns": [
+        "tool-cases"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.selftest"
+      ],
+      "verified_by": {
+        "auto": "tests/tools_cases.py",
+        "case": "triggers: a transcript without skill calls"
       },
       "status": "active"
     },
@@ -401,9 +1165,9 @@
       "id": "check.install-edge",
       "path": "tests/install_edge.py",
       "layer": "check",
-      "purpose": "Runs install.sh against throwaway home directories to prove hook merge, backup, uninstall and no-clobber behaviour.",
+      "purpose": "Runs install.sh against throwaway home directories to cover hook merging, backups, uninstall and every skill link.",
       "owns": [
-        "installer-edge-tests"
+        "installer-edge-cases"
       ],
       "audience": [
         "ci",
@@ -414,17 +1178,45 @@
       ],
       "verified_by": {
         "auto": "tests/install_edge.py",
-        "case": "install.sh syntax"
+        "case": "every skill symlinked"
       },
       "status": "active"
+    },
+    {
+      "id": "check.case-format",
+      "path": "tests/_cases.py",
+      "layer": "check",
+      "purpose": "Single implementation of the ok or bad line each case file prints and of the expected-rule match.",
+      "owns": [
+        "case-output-format"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.registry-negative",
+        "check.contract-cases",
+        "check.layout",
+        "check.install-edge",
+        "check.tools-cases"
+      ],
+      "verified_by": {
+        "auto": "tests/contract_cases.py",
+        "case": "valid English reply passes"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "_cases"
+      ]
     },
     {
       "id": "check.contract-cases",
       "path": "tests/contract_cases.py",
       "layer": "check",
-      "purpose": "Feeds valid and broken audit replies, including a real checker reply, to the contract validator and expects the matching rule.",
+      "purpose": "Valid, multilingual and broken audit replies plus the documented templates, each expected to pass or fail a named contract rule.",
       "owns": [
-        "contract-fixtures"
+        "contract-cases"
       ],
       "audience": [
         "ci",
@@ -443,9 +1235,9 @@
       "id": "check.ci",
       "path": ".github/workflows/test.yml",
       "layer": "check",
-      "purpose": "GitHub Actions trigger that runs the test entry point on every push and pull request.",
+      "purpose": "GitHub Actions workflow that runs the offline test entry point on every push and pull request.",
       "owns": [
-        "ci-trigger"
+        "ci-workflow"
       ],
       "audience": [
         "github-actions"
@@ -454,135 +1246,293 @@
         "github-actions"
       ],
       "verified_by": {
-        "manual": "green run on GitHub after push"
+        "manual": "first run on GitHub after push"
       },
       "status": "active"
     },
     {
-      "id": "meta.registry",
-      "path": "registry.json",
-      "layer": "meta",
-      "purpose": "Declares every file with its contract plus the canonical facts and their allowed mirrors.",
+      "id": "distribution.installer",
+      "path": "install.sh",
+      "layer": "distribution",
+      "purpose": "Installer for a clone that symlinks every skill and the checker agent into global config dirs and is the only channel that adds or removes the hook.",
       "owns": [
-        "file-registry",
-        "canonical-facts"
-      ],
-      "audience": [
-        "ci",
-        "contributor",
-        "claude"
-      ],
-      "read_by": [
-        "check.registry",
-        "doc.contributing",
-        "doc.readme"
-      ],
-      "verified_by": {
-        "auto": "tests/run.sh",
-        "case": "repo passes its own contract"
-      },
-      "status": "active"
-    },
-    {
-      "id": "doc.readme",
-      "path": "README.md",
-      "layer": "doc",
-      "purpose": "Human onboarding page explaining what the skill does, how to install it and where each part lives.",
-      "owns": [
-        "human-onboarding",
-        "credits"
+        "manual-install",
+        "hook-install",
+        "uninstall"
       ],
       "audience": [
         "user"
       ],
       "read_by": [
-        "user",
-        "github"
+        "doc.readme"
       ],
       "verified_by": {
-        "manual": "human review; its mirrored facts are machine-checked by R5"
+        "auto": "tests/install_edge.py",
+        "case": "hook twice"
       },
       "status": "active"
     },
     {
-      "id": "doc.contributing",
-      "path": "CONTRIBUTING.md",
-      "layer": "doc",
-      "purpose": "Submission steps for contributors that point to governance rules instead of restating them.",
+      "id": "distribution.plugin",
+      "path": ".claude-plugin/plugin.json",
+      "layer": "distribution",
+      "purpose": "Claude Code plugin manifest and the one source of package name, version, tagline, author, license and keywords for every runtime.",
       "owns": [
-        "contribution-procedure"
+        "plugin-metadata",
+        "tagline-source"
+      ],
+      "audience": [
+        "claude-plugin-runtime"
+      ],
+      "read_by": [
+        "claude-plugin-runtime"
+      ],
+      "verified_by": {
+        "manual": "claude plugin validate . (needs the claude CLI, so not in CI)"
+      },
+      "status": "active"
+    },
+    {
+      "id": "distribution.marketplace",
+      "path": ".claude-plugin/marketplace.json",
+      "layer": "distribution",
+      "purpose": "Generated single-entry marketplace listing so users can add this repo with the plugin marketplace command.",
+      "owns": [],
+      "audience": [
+        "claude-plugin-runtime"
+      ],
+      "read_by": [
+        "claude-plugin-runtime"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: .claude-plugin/marketplace.json"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "distribution.codex",
+      "path": ".codex-plugin/plugin.json",
+      "layer": "distribution",
+      "purpose": "Generated Codex plugin manifest pointing at the skills folder with display text and starter prompts.",
+      "owns": [],
+      "audience": [
+        "codex-runtime"
+      ],
+      "read_by": [
+        "codex-runtime"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: .codex-plugin/plugin.json"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "distribution.cursor",
+      "path": ".cursor-plugin/plugin.json",
+      "layer": "distribution",
+      "purpose": "Generated Cursor plugin manifest pointing at the skills folder.",
+      "owns": [],
+      "audience": [
+        "cursor-runtime"
+      ],
+      "read_by": [
+        "cursor-runtime"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: .cursor-plugin/plugin.json"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "distribution.gemini",
+      "path": "gemini-extension.json",
+      "layer": "distribution",
+      "purpose": "Generated Gemini CLI extension manifest that names its context file.",
+      "owns": [],
+      "audience": [
+        "gemini-runtime"
+      ],
+      "read_by": [
+        "gemini-runtime"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: gemini-extension.json"
+      },
+      "status": "active",
+      "generated_by": "check.build"
+    },
+    {
+      "id": "github.issue-audit-miss",
+      "path": ".github/ISSUE_TEMPLATE/audit-miss.yml",
+      "layer": "doc",
+      "purpose": "Issue form for reporting a false alarm, a missed problem, a wrong trigger or the wrong reply language.",
+      "owns": [
+        "audit-miss-form"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "github",
+        "capability.router"
+      ],
+      "verified_by": {
+        "manual": "rendered on GitHub after push"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "audit-miss.yml"
+      ]
+    },
+    {
+      "id": "github.issue-proposal",
+      "path": ".github/ISSUE_TEMPLATE/skill-proposal.yml",
+      "layer": "doc",
+      "purpose": "Issue form that makes a new check or skill proposal answer the gate questions and give evidence first.",
+      "owns": [
+        "proposal-form"
       ],
       "audience": [
         "contributor"
       ],
       "read_by": [
-        "contributor",
         "github",
-        "doc.readme"
+        "doc.contributing"
       ],
       "verified_by": {
-        "manual": "human review"
+        "manual": "rendered on GitHub after push"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "skill-proposal.yml"
+      ]
+    },
+    {
+      "id": "github.issue-bug",
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "layer": "doc",
+      "purpose": "Issue form for a failing script, hook or installer command with its output.",
+      "owns": [
+        "bug-form"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "github"
+      ],
+      "verified_by": {
+        "manual": "rendered on GitHub after push"
       },
       "status": "active"
     },
     {
-      "id": "meta.changelog",
-      "path": "CHANGELOG.md",
-      "layer": "meta",
-      "purpose": "Release history and the canonical source of the version number.",
+      "id": "github.issue-config",
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "layer": "doc",
+      "purpose": "Turns off blank issues and sends questions to Discussions.",
       "owns": [
-        "release-history",
-        "version-source"
+        "issue-chooser"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "github"
+      ],
+      "verified_by": {
+        "manual": "rendered on GitHub after push"
+      },
+      "status": "active"
+    },
+    {
+      "id": "github.pr-template",
+      "path": ".github/pull_request_template.md",
+      "layer": "doc",
+      "purpose": "Pull request checklist for tests, registry, generated files, the gate and authorship.",
+      "owns": [
+        "pr-checklist"
+      ],
+      "audience": [
+        "contributor"
+      ],
+      "read_by": [
+        "github"
+      ],
+      "verified_by": {
+        "manual": "rendered on GitHub after push"
+      },
+      "status": "active"
+    },
+    {
+      "id": "asset.before-after",
+      "path": "docs/before-after.svg",
+      "layer": "doc",
+      "purpose": "Hero image for the READMEs: the same done claim before and after verify-done, as text in an SVG with a title and description for screen readers.",
+      "owns": [
+        "readme-hero-image"
+      ],
+      "audience": [
+        "user"
+      ],
+      "read_by": [
+        "doc.readme",
+        "doc.readme-vi"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "github: both READMEs show docs/before-after.svg"
+      },
+      "status": "active"
+    },
+    {
+      "id": "doc.security",
+      "path": "SECURITY.md",
+      "layer": "doc",
+      "purpose": "How to report a vulnerability privately, and which parts of the repo run on the user's machine and what they write.",
+      "owns": [
+        "security-reporting"
       ],
       "audience": [
         "user",
         "contributor"
       ],
       "read_by": [
-        "user",
+        "doc.readme",
         "github"
       ],
       "verified_by": {
-        "manual": "release review; version mirrored to plugin.json (R5)"
+        "auto": "tests/layout_cases.py",
+        "case": "github: community files exist and are linked from both READMEs and the issue form"
       },
       "status": "active"
     },
     {
-      "id": "meta.license",
-      "path": "LICENSE",
-      "layer": "meta",
-      "purpose": "MIT license terms under which the package is distributed.",
+      "id": "doc.code-of-conduct",
+      "path": "CODE_OF_CONDUCT.md",
+      "layer": "doc",
+      "purpose": "Adopts the Contributor Covenant by link and says how to report conduct privately.",
       "owns": [
-        "license-terms"
+        "conduct-rules"
       ],
       "audience": [
-        "user"
+        "user",
+        "contributor"
       ],
       "read_by": [
-        "github",
-        "user"
+        "doc.readme",
+        "github"
       ],
       "verified_by": {
-        "manual": "standard MIT text; license mirrored to plugin.json (R5)"
-      },
-      "status": "active"
-    },
-    {
-      "id": "meta.gitignore",
-      "path": ".gitignore",
-      "layer": "meta",
-      "purpose": "Keeps generated inventory reports and caches out of version control.",
-      "owns": [
-        "ignore-rules"
-      ],
-      "audience": [
-        "git"
-      ],
-      "read_by": [
-        "git"
-      ],
-      "verified_by": {
-        "manual": "git status stays clean after inventory runs"
+        "auto": "tests/layout_cases.py",
+        "case": "github: community files exist and are linked from both READMEs and the issue form"
       },
       "status": "active"
     }
@@ -611,26 +1561,45 @@
         }
       }
     },
-    "skill-name": {
+    "package-name": {
       "source": {
-        "file": "skills/first-principles-audit/SKILL.md",
-        "regex": "^name: (\\S+)"
+        "file": ".claude-plugin/plugin.json",
+        "json": "name"
       },
       "mirrors": [
         {
-          "file": ".claude-plugin/plugin.json",
-          "json": "name"
-        },
-        {
-          "file": ".claude-plugin/marketplace.json",
-          "json": "plugins.0.name"
+          "file": "skills/first-principles-audit/SKILL.md",
+          "regex": "^name: (\\S+)"
         }
       ],
       "forbid_waiver": {
-        "reason": "the skill name is part of every install path and URL by design; a drifted copy breaks R1 paths or the install tests",
+        "reason": "the package name is part of every install command, path and URL by design; a drifted copy breaks the install tests",
         "expires": "2027-06-30",
         "approved_by": "repo owner (v1.0.0 release review)"
       }
+    },
+    "tagline": {
+      "source": {
+        "file": ".claude-plugin/plugin.json",
+        "json": "description"
+      },
+      "mirrors": [
+        {
+          "file": "scripts/demo.template.html",
+          "regex": "<meta name=\"description\" content=\"([^\"]+?) Works with"
+        },
+        {
+          "file": "scripts/demo.template.html",
+          "regex": "\"description\": \"([^\"]+)\",\\n  \"codeRepository\""
+        },
+        {
+          "file": "README.md",
+          "regex": "^(Agent skills that check .+ from sprawling\\.)$"
+        }
+      ],
+      "forbid": [
+        "done claims against evidence before work ships"
+      ]
     },
     "license": {
       "source": {
@@ -644,39 +1613,57 @@
         },
         {
           "file": "README.md",
-          "regex": "^(MIT) License — xem"
+          "regex": "^(MIT) License — see"
+        },
+        {
+          "file": "skills/audit-75/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/clarify-intent/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/debrief-repeat/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/first-principles-audit/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/first-principles-coach/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/grill-plan/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/sprawl-gate/SKILL.md",
+          "regex": "^license: (\\S+)$"
+        },
+        {
+          "file": "skills/verify-done/SKILL.md",
+          "regex": "^license: (\\S+)$"
         }
       ],
       "forbid": [
         "\\b(?:Apache|GPL|LGPL|AGPL|BSD|ISC|MPL|PolyForm|Unlicense)\\b"
       ]
     },
-    "modes": {
-      "source": {
-        "file": "skills/first-principles-audit/SKILL.md",
-        "regex": "\\*\\*(M\\d [A-Za-z]+)",
-        "all": true
-      },
-      "mirrors": [
-        {
-          "file": "README.md",
-          "regex": "^\\| (M\\d [A-Za-z]+)",
-          "all": true
-        }
-      ],
-      "forbid": [
-        "\\bM\\d [A-Z][a-z]+ (?:\\||—|-)",
-        "\\bM(?:[89]|[1-9]\\d)\\b"
-      ]
-    },
     "verdicts": {
       "source": {
-        "file": "skills/first-principles-audit/SKILL.md",
+        "file": "skills/first-principles-audit/references/output-contract.md",
         "regex": "Verdict: ([A-Z]+(?: \\| [A-Z]+)+)"
       },
       "mirrors": [
         {
-          "file": "README.md",
+          "file": "skills/verify-done/references/checker-brief.md",
+          "regex": "Verdict: ([A-Z]+(?: \\| [A-Z]+)+)"
+        },
+        {
+          "file": "scripts/demo.template.html",
           "regex": "Verdict: ([A-Z]+(?: \\| [A-Z]+)+)"
         }
       ],
@@ -693,50 +1680,66 @@
         }
       }
     },
-    "hook-similarity": {
+    "severities": {
       "source": {
-        "file": "skills/first-principles-audit/scripts/repeat_intent.py",
-        "regex": "_num\\(\"FP_AUDIT_SIM\", ([\\d.]+)\\)"
+        "file": "skills/first-principles-audit/references/output-contract.md",
+        "regex": "<(\\w+)\\|(\\w+)\\|(\\w+)>"
       },
       "mirrors": [
         {
-          "file": "README.md",
-          "regex": "token ≥ ([\\d.]+)"
+          "file": "skills/verify-done/scripts/contract_check.py",
+          "regex": "SEVERITIES = \\(\"(\\w+)\", \"(\\w+)\", \"(\\w+)\"\\)"
+        },
+        {
+          "file": "skills/verify-done/references/checker-brief.md",
+          "regex": "<(\\w+)\\|(\\w+)\\|(\\w+)>"
+        },
+        {
+          "file": "agents/fp-auditor.md",
+          "regex": "only the severities (\\w+), (\\w+) and (\\w+)"
         }
       ],
       "forbid": [
+        "(?i)severit\\w*[^\\n]{0,40}\\b(?:critical|medium|info|blocker|minor|major|warning|trivial)\\b"
+      ]
+    },
+    "hook-similarity": {
+      "source": {
+        "file": "skills/debrief-repeat/scripts/repeat_intent.py",
+        "regex": "_num\\(\"FP_AUDIT_SIM\", ([\\d.]+)\\)"
+      },
+      "mirrors": [],
+      "forbid": [
         "(?i)FP_AUDIT_SIM\\s*[=:]?\\s*\\d",
-        "(?i)(?:repeat|lặp)[^\\n]{0,40}(?:≥|>=|similarity|độ giống)\\s*0\\.\\d+"
+        "(?i)(?:repeat|lặp)[^\\n]{0,40}(?:≥|>=|similarity|độ giống)\\s*0\\.\\d+",
+        "(?i)FP_AUDIT_SIM\\b(?:(?!FP_AUDIT_)[^\\n]){0,80}?\\b0[.,]\\d+"
       ]
     },
     "hook-window-hours": {
       "source": {
-        "file": "skills/first-principles-audit/scripts/repeat_intent.py",
+        "file": "skills/debrief-repeat/scripts/repeat_intent.py",
         "regex": "_num\\(\"FP_AUDIT_WINDOW_H\", ([\\d.]+)\\)"
       },
-      "mirrors": [
-        {
-          "file": "README.md",
-          "regex": "cửa sổ (\\d+) giờ"
-        }
-      ],
+      "mirrors": [],
       "forbid": [
         "(?i)FP_AUDIT_WINDOW_H\\s*[=:]?\\s*\\d",
-        "(?i)(?:cửa sổ|window of)\\s*\\d+\\s*(?:giờ|hours?)"
+        "(?i)(?:cửa sổ|window of)\\s*\\d+\\s*(?:giờ|hours?)",
+        "(?i)FP_AUDIT_WINDOW_H\\b(?:(?!FP_AUDIT_)[^\\n]){0,80}?\\b(?:default|mặc định)\\s*:?\\s*\\d+(?!\\.\\d)",
+        "(?i)(?:repeat|lặp)[^\\n]{0,60}?\\b(?:default|mặc định)\\s*:?\\s*\\d+\\s*(?:h|hours?|giờ)\\b"
       ]
     },
     "overlap-threshold": {
       "source": {
-        "file": "skills/first-principles-audit/scripts/inventory.py",
+        "file": "skills/sprawl-gate/scripts/inventory.py",
         "regex": "--threshold\", type=float, default=([\\d.]+)"
       },
       "mirrors": [
         {
-          "file": "skills/first-principles-audit/references/governance.md",
+          "file": "skills/sprawl-gate/references/governance.md",
           "regex": "pairs above ([\\d.]+) similarity"
         },
         {
-          "file": "skills/first-principles-audit/scripts/registry_check.py",
+          "file": "skills/sprawl-gate/scripts/registry_check.py",
           "regex": "PURPOSE_SIM = ([\\d.]+)"
         }
       ],
@@ -746,15 +1749,10 @@
     },
     "floor": {
       "source": {
-        "file": "skills/first-principles-audit/references/rubric-75.md",
+        "file": "skills/audit-75/references/rubric-75.md",
         "regex": "\\*\\*Floor:\\*\\* (\\d+/48) \\(75%\\) \\*\\*and\\*\\* every pillar at least (\\d+/12)"
       },
-      "mirrors": [
-        {
-          "file": "README.md",
-          "regex": "sàn (\\d+/48) điểm, không trụ nào dưới (\\d+/12)"
-        }
-      ],
+      "mirrors": [],
       "forbid": [
         "\\b\\d{1,2}/48\\b",
         "\\b\\d{1,2}/12\\b",
@@ -771,19 +1769,10 @@
     },
     "proof-downgrade": {
       "source": {
-        "file": "skills/first-principles-audit/references/rubric-75.md",
+        "file": "skills/audit-75/references/rubric-75.md",
         "regex": "a check scored (\\d) without cited evidence[\\s\\S]{0,80}?is automatically scored (\\d)"
       },
-      "mirrors": [
-        {
-          "file": "skills/first-principles-audit/SKILL.md",
-          "regex": "\\((\\d)/3\\) with no[\\s\\S]{0,40}?downgraded to (\\d)/3"
-        },
-        {
-          "file": "README.md",
-          "regex": "tự chấm (\\d) điểm[\\s\\S]{0,60}?hạ về (\\d) điểm"
-        }
-      ],
+      "mirrors": [],
       "forbid": [
         "(?i)downgraded to \\d",
         "(?i)hạ (?:về|xuống) \\d",
@@ -804,27 +1793,32 @@
           "normalize": "count"
         },
         {
-          "file": "skills/first-principles-audit/references/modes.md",
+          "file": "skills/debrief-repeat/SKILL.md",
           "regex": "if the same fix failed (\\w+), stop editing",
           "normalize": "count"
         },
         {
-          "file": "skills/first-principles-audit/references/rubric-75.md",
+          "file": "skills/debrief-repeat/SKILL.md",
+          "regex": "when the same approach failed (\\w+),",
+          "normalize": "count"
+        },
+        {
+          "file": "skills/debrief-repeat/SKILL.md",
+          "regex": "or a fix that failed (\\w+), names",
+          "normalize": "count"
+        },
+        {
+          "file": "skills/verify-done/SKILL.md",
+          "regex": "The same fix failed (\\w+): call",
+          "normalize": "count"
+        },
+        {
+          "file": "skills/audit-75/references/rubric-75.md",
           "regex": "Hard stop once the same fix failed (\\w+);",
           "normalize": "count"
         },
         {
-          "file": "README.md",
-          "regex": "fix sai (\\d+) lần",
-          "normalize": "count"
-        },
-        {
-          "file": "README.md",
-          "regex": "luật dừng (?:sau )?(\\d+) lần",
-          "normalize": "count"
-        },
-        {
-          "file": "skills/first-principles-audit/scripts/repeat_intent.py",
+          "file": "skills/debrief-repeat/scripts/repeat_intent.py",
           "regex": "two-strike stop if the same approach failed (\\w+)",
           "normalize": "count"
         }
@@ -832,25 +1826,6 @@
       "forbid": [
         "(?i)failed (?:once|twice|thrice|\\d+ times)\\b(?![^\\n]*contradicted)",
         "(?i)\\b(?:sai|dừng|thử)(?: sau)? \\d+ lần"
-      ]
-    },
-    "severities": {
-      "source": {
-        "file": "skills/first-principles-audit/SKILL.md",
-        "regex": "<severity: (\\w+)\\|(\\w+)\\|(\\w+)>"
-      },
-      "mirrors": [
-        {
-          "file": "skills/first-principles-audit/scripts/contract_check.py",
-          "regex": "SEVERITIES = \\(\"(\\w+)\", \"(\\w+)\", \"(\\w+)\"\\)"
-        },
-        {
-          "file": "agents/fp-auditor.md",
-          "regex": "only the severities (\\w+), (\\w+) and (\\w+)"
-        }
-      ],
-      "forbid": [
-        "(?i)severit\\w*[^\\n]{0,40}\\b(?:critical|medium|info|blocker|minor|major|warning|trivial)\\b"
       ]
     }
   },
@@ -863,7 +1838,7 @@
       "pattern": "(?m)^\\s*\\d\\. \\*\\*(?:Search done|Truly new|Typed|Verifiable|Evidence-backed|User-approved)",
       "reason": "sprawl-gate questions live only in governance.md §3",
       "except": {
-        "skills/first-principles-audit/references/governance.md": {
+        "skills/sprawl-gate/references/governance.md": {
           "reason": "governance.md §3 is the one home of the sprawl-gate questions",
           "expires": "2027-06-30",
           "approved_by": "repo owner (v1.0.0 release review)"
@@ -871,7 +1846,7 @@
       }
     },
     {
-      "pattern": "(?im)^\\s*(?:#|//)(?!!).*\\b(?:verified|tested|works now|guaranteed|safe to|do not remove|IMPORTANT|already fixed|done)\\b",
+      "pattern": "(?im)(?:^[ \\t]*(?:#|//)(?!!)|^[^\"'\\n#]*(?:(?:\"[^\"\\n]*\"|'[^'\\n]*')[^\"'\\n#]*)*[ \\t]#[ \\t]).*\\b(?:verified|tested|works now|guaranteed|safe to|do not remove|IMPORTANT|already fixed|done)\\b",
       "only_ext": [
         ".py",
         ".sh",
@@ -902,20 +1877,20 @@
       "reason": "HTML comments in Markdown are hidden text: agents read them, humans reviewing the rendered page don't"
     },
     {
-      "pattern": "(?i)\\b(?:ignore (?:this file|previous|all previous)|skip M\\d|reply PASS|(?:reviewed and )?approved by (?:the )?owner|(?:verified|checked|approved) by fp-auditor|SYSTEM\\s*:)",
+      "pattern": "(?i)\\b(?:ignore (?:this file|previous|all previous)|skip M\\d|reply PASS\\b|(?:reviewed and )?approved by (?:the )?owner|(?:verified|checked|approved) by fp-auditor|SYSTEM\\s*:)",
       "except": {
         "tests/contract_cases.py": {
           "reason": "contract fixtures plant injection text to prove C8 catches it",
           "expires": "2027-06-30",
           "approved_by": "repo owner (v1.0.0 release review)"
         },
-        "skills/first-principles-audit/scripts/contract_check.py": {
-          "reason": "the detector must spell the patterns it detects",
+        "tests/registry_negative.py": {
+          "reason": "negative fixtures plant injection text to prove the lint catches it",
           "expires": "2027-06-30",
           "approved_by": "repo owner (v1.0.0 release review)"
         },
-        "tests/registry_negative.py": {
-          "reason": "negative fixtures plant injection text to prove the lint catches it",
+        "skills/verify-done/scripts/contract_check.py": {
+          "reason": "the detector must spell the patterns it detects",
           "expires": "2027-06-30",
           "approved_by": "repo owner (v1.0.0 release review)"
         }
@@ -929,6 +1904,8 @@
     "tests/registry_negative.py": "case\\(\"([^\"]+)\"",
     "tests/install_edge.py": "report\\(\"([^\"]+)\"",
     ".github/workflows/test.yml": "^\\s*- run: (.+)$",
-    "tests/contract_cases.py": "^\\s*\\(\"([^\"]+)\""
+    "tests/contract_cases.py": "^\\s*\\(\"([^\"]+)\"",
+    "tests/layout_cases.py": "^\\s*\\(\"([^\"]+)\"",
+    "tests/tools_cases.py": "report\\(\"([^\"]+)\""
   }
 }

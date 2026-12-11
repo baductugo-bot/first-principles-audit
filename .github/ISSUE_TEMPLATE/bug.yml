@@ -1,0 +1,21 @@
+name: Bug in a script or the installer
+description: install.sh, a hook, or a script under skills/*/scripts fails.
+labels: ["bug"]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command you ran
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Python version, agent

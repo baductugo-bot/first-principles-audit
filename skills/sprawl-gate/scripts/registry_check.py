@@ -12,7 +12,8 @@ This docstring is the canonical definition of the rule IDs (governance.md §9 re
   R3 no-duplicate  unique ids; one owner per concern; purposes and file *contents* must not
                    overlap (purpose Jaccard; 5-word shingle containment, or >= 25 shared
                    shingles for a copied paragraph, after removing declared fact spans and code
-                   idioms such as imports and CLI setup); a file whose text
+                   idioms such as imports and CLI setup; in .md and .html only prose
+                   counts, not code samples, URLs or markup); a file whose text
                    can't be read must declare "binary": true (fail closed)
   R4 communicates  read_by entries are registered ids or built-in actors; a reader id must
                    really mention the artifact (repo path, path relative to the reader, a
@@ -32,6 +33,11 @@ This docstring is the canonical definition of the rule IDs (governance.md §9 re
                    or {"manual": <how>}. The test file must mention the artifact; its marker
                    must be one of BUILTIN_MARKERS; commented-out lines don't count
                    (counted and printed as unverified-by-machine)
+  R8 derived       a file may declare "copy_of": <id> (a byte-identical copy, e.g. so a skill
+                   stays self-contained) or "generated_by": <id of a check or distribution
+                   script>. A copy must equal its source, which is not itself derived, and owns
+                   nothing (owns may be empty for any derived file); a generated file needs an automatic verified_by. Derived files are
+                   skipped by the R3 overlap and R5 copy checks, because their source is checked
 
 Usage: registry_check.py [--root DIR] [--registry registry.json] [--json]
 Exit code: 0 = pass, 1 = contract violations, 2 = registry missing/unreadable.
@@ -55,8 +61,9 @@ from inventory import jaccard, tokens  # noqa: E402  (one shared tokenizer)
 LAYERS = {"principle", "rule", "check", "capability", "memory", "doc", "distribution", "meta"}
 STATUSES = {"proposed", "active", "deprecated", "merged"}
 REQUIRED = ("id", "path", "layer", "purpose", "owns", "audience", "read_by", "verified_by", "status")
-ACTORS = {"user", "contributor", "claude-runtime", "claude-plugin-runtime", "github-actions", "git", "github"}
-AUDIENCES = {"user", "contributor", "claude", "subagents", "ci", "claude-runtime", "claude-plugin-runtime", "github-actions", "git", "github"}
+ACTORS = {"user", "contributor", "claude-runtime", "claude-plugin-runtime", "agent-runtime", "codex-runtime",
+          "cursor-runtime", "gemini-runtime", "github-actions", "github-pages", "llm-crawler", "git", "github"}
+AUDIENCES = ACTORS | {"claude", "agents", "subagents", "ci"}
 COUNT_WORDS = {"once": "1", "twice": "2", "thrice": "3"}
 PURPOSE_SIM = 0.5          # same threshold as inventory.py --threshold (registry fact overlap-threshold)
 CONTENT_CONTAIN = 0.5      # share of the smaller file's 5-word shingles found in the other file
@@ -121,8 +128,14 @@ def strip_matches(text: str, spec: dict) -> str:
 CODE_IDIOM = re.compile(r"^\s*(?:#!|import |from \S+ import |if __name__ ==|sys\.(?:path\.insert|exit)\(|ap(?: = argparse|\.add_argument)|args = ap\.|def main\(|return emit\()")
 
 
+DOC_CODE = re.compile(r"```.*?```|`[^`\n]+`|<pre>.*?</pre>|<code>.*?</code>|https?://\S+|<[^>]+>", re.S)
+
+
 def code_body(f: str, t: str) -> str:
-    """Drop language idioms (imports, CLI setup) so shared boilerplate doesn't read as copied logic."""
+    """Drop language idioms (imports, CLI setup) so shared boilerplate doesn't read as copied logic.
+    In docs, compare prose only: commands, code samples, URLs and markup are meant to repeat."""
+    if f.endswith((".md", ".html")):
+        return DOC_CODE.sub(" ", t)
     if not f.endswith((".py", ".sh")):
         return t
     return "\n".join(l for l in t.splitlines() if not CODE_IDIOM.match(l))
@@ -187,6 +200,10 @@ def check(root: Path, reg: dict) -> tuple[Findings, int]:
     for a in arts:
         name = a.get("id", a.get("path"))
         for f in REQUIRED:
+            if f == "owns" and (a.get("copy_of") or a.get("generated_by")):
+                if a.get("copy_of") and a.get("owns"):
+                    add("R8", f"{name}: a copy owns nothing; its source {a['copy_of']} owns the concerns")
+                continue
             if a.get(f) in (None, "", [], {}):
                 add("R2", f"{name}: missing '{f}'")
         if a.get("layer") and a["layer"] not in LAYERS:
@@ -203,6 +220,8 @@ def check(root: Path, reg: dict) -> tuple[Findings, int]:
         if pur and (len(pur) < 25 or re.search(r"[.!?]\s+\S", pur)):
             add("R2", f"{name}: purpose must be one specific sentence")
 
+    derived = {a.get("path") for a in arts if a.get("copy_of") or a.get("generated_by")}
+
     # R1 coverage (literal paths only: a glob would let new files in without their own contract)
     for a in arts:
         p = a.get("path", "")
@@ -215,7 +234,8 @@ def check(root: Path, reg: dict) -> tuple[Findings, int]:
         add("R1", f"path '{p}' registered more than once; one file, one contract")
     for f in files:
         if f not in by_path:
-            add("R1", f"unregistered file: {f}")
+            add("R1", f"unregistered file: {f}; add an entry for it to {self_name}, copying a neighbouring entry "
+                     f"(fields: {', '.join(REQUIRED)})")
 
     # R3 duplication
     for i in sorted({x for x in ids if ids.count(x) > 1}):
@@ -241,6 +261,8 @@ def check(root: Path, reg: dict) -> tuple[Findings, int]:
     sh = {f: shingles(code_body(f, scrubbed(f, t))) for f, t in texts.items() if f != self_name}
     for i, a in enumerate(arts):
         for b in arts[i + 1:]:
+            if a.get("path") in derived or b.get("path") in derived:
+                continue
             s = jaccard(tokens(a.get("purpose", "")), tokens(b.get("purpose", "")))
             if s >= PURPOSE_SIM:
                 add("R3", f"purposes overlap {s:.2f}: {a.get('id')} ~ {b.get('id')}")
@@ -309,7 +331,7 @@ def check(root: Path, reg: dict) -> tuple[Findings, int]:
         for pat in fact.get("forbid", []):
             rx = re.compile(pat, re.M)
             for f, t in texts.items():
-                if f == self_name or f in exempt:
+                if f == self_name or f in exempt or f in derived:
                     continue
                 for spec in scrub.get(f, []):
                     t = strip_matches(t, spec) if "regex" in spec else t.replace(str(truth), " ", 1)
@@ -336,13 +358,32 @@ def check(root: Path, reg: dict) -> tuple[Findings, int]:
         for f, t in texts.items():
             if only and not f.endswith(only):
                 continue
-            if f not in fc.get("except", {}) and f != self_name and rx.search(t):
-                add("R5", f"forbidden copy in {f}: {fc['reason']}")
+            m = rx.search(t) if f not in fc.get("except", {}) and f != self_name and f not in derived else None
+            if m:
+                add("R5", f"forbidden copy in {f}:{t.count(chr(10), 0, m.start()) + 1}: {fc['reason']}")
 
     # R6 lifecycle
     for a in arts:
         if a.get("status") in ("deprecated", "merged") and a.get("superseded_by") not in by_id:
             add("R6", f"{a.get('id')}: status {a['status']} needs superseded_by pointing to a registered id")
+
+    # R8 derived files
+    for a in arts:
+        name, src, gen = a.get("id"), a.get("copy_of"), a.get("generated_by")
+        if src:
+            s = by_id.get(src)
+            if s is None:
+                add("R8", f"{name}: copy_of '{src}' is not a registered id")
+            elif s.get("copy_of") or s.get("generated_by"):
+                add("R8", f"{name}: copy_of '{src}' is itself derived; copy from the real source")
+            elif raw.get(a.get("path")) != raw.get(s.get("path")):
+                add("R8", f"{name}: {a.get('path')} differs from its source {s.get('path')}; regenerate the copy (in this repo: edit the source, then run python3 scripts/build.py)")
+        if gen:
+            g = by_id.get(gen)
+            if g is None or g.get("layer") not in ("check", "distribution"):
+                add("R8", f"{name}: generated_by '{gen}' must be a registered check or distribution script")
+            if not (isinstance(a.get("verified_by"), dict) and "auto" in a["verified_by"]):
+                add("R8", f"{name}: a generated file needs an automatic verified_by that proves it is current")
 
     # R7 evidence
     manual = 0

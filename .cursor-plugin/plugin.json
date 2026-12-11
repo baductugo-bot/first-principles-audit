@@ -1,0 +1,29 @@
+{
+  "name": "first-principles-audit",
+  "description": "Agent skills that check prompts, plans and done claims against evidence before work ships, and keep agent-built rule systems from sprawling.",
+  "version": "1.0.0",
+  "author": {
+    "name": "baductugo-bot",
+    "url": "https://github.com/baductugo-bot"
+  },
+  "homepage": "https://baductugo-bot.github.io/first-principles-audit/",
+  "repository": "https://github.com/baductugo-bot/first-principles-audit",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "first-principles",
+    "verification",
+    "code-review",
+    "prompt-engineering",
+    "multi-agent",
+    "governance",
+    "claude-skills",
+    "skills"
+  ],
+  "displayName": "First Principles Audit",
+  "skills": "./skills/"
+}

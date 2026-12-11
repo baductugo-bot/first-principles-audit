@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="t d">
+  <title id="t">A done claim before and after verify-done</title>
+  <desc id="d">Top: an agent reports "Fixed the date bug in the export. Tests pass. Ready to ship." with no evidence. Bottom: verify-done runs the tests itself and returns an audit block with Verdict BLOCK, a failing time-zone test and a TODO left in src/export.py.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .panel { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; }
+    .label { font: 600 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606a; }
+    .code { font: 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+    .note { font: italic 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606a; }
+    .block { fill: #cf222e; font-weight: 700; }
+    .arrow { stroke: #57606a; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="bg" width="960" height="500"/>
+  <text class="label" x="24" y="30">THE AGENT REPORTS</text>
+  <rect class="panel" x="16" y="42" width="928" height="74" rx="6"/>
+  <text class="code" x="36" y="72">Fixed the date bug in the export. Tests pass. Ready to ship.</text>
+  <text class="note" x="36" y="100">No command output, no file, no diff. Just a claim.</text>
+  <path class="arrow" d="M480 124 v26 m-7 -9 l7 9 l7 -9"/>
+  <text class="label" x="24" y="176">VERIFY-DONE CHECKS IT</text>
+  <rect class="panel" x="16" y="188" width="928" height="296" rx="6"/>
+  <text class="code" x="36" y="220">AUDIT · verify-done · CSV export date fix</text>
+  <text class="code" x="36" y="248">Goal: Exported CSV dates match the invoice date in every time zone.</text>
+  <text class="code block" x="36" y="276">Verdict: BLOCK</text>
+  <text class="code" x="36" y="304">Gaps:</text>
+  <text class="code" x="56" y="330">- [V1] high — I ran pytest tests/test_export.py: "1 failed, 11 passed"</text>
+  <text class="code" x="164" y="352">→ fix the time-zone case before shipping</text>
+  <text class="code" x="56" y="378">- [V5] med — src/export.py:88 still has "TODO: handle UTC offset"</text>
+  <text class="code" x="164" y="400">→ remove the stub or file it as a known gap</text>
+  <text class="code" x="36" y="428">Assumptions: the bug only shows in one time zone — Are you sure?</text>
+  <text class="code" x="36" y="456">Next: 1) fix test_export_tz 2) re-run the whole suite after the last change</text>
+</svg>

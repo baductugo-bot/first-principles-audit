@@ -1,4 +1,4 @@
-# M6 — Governance: stop rule, skill and agent sprawl
+# Governance: stop rule, skill and agent sprawl
 
 When agents compile every lesson into a new file, the system grows a pile of near-duplicate
 rules, skills, agents and principles. They have no shared ontology and no mapping between them,
@@ -42,7 +42,7 @@ folder      <repo>/<dir>/CLAUDE.md                                     → that 
 Answer all six questions. If any answer is "no", don't create the artifact. Extend or merge
 instead.
 
-1. **Search done?** Run `python3 ~/.claude/skills/first-principles-audit/scripts/inventory.py --query "<purpose keywords>"`, and grep
+1. **Search done?** Run `python3 scripts/inventory.py --query "<purpose keywords>"`, and grep
    the CLAUDE.md files and memory for the topic.
 2. **Truly new?** No existing artifact's purpose overlaps by more than ~50%. If one does, add
    a section or check to *that* artifact.
@@ -54,7 +54,7 @@ instead.
 6. **User-approved?** A new persistent rule, skill, agent or hook needs the user's OK.
    Ephemeral subagents spawned during a task are never persisted as definitions on their own.
 
-Record the gate result in the audit output: `M6 gate: pass | needs-merge(<target>) | reject`.
+Record the gate result in the audit output: `sprawl-gate: pass | needs-merge(<target>) | reject`.
 
 ## 4. Budgets: stop growth before it hurts
 
@@ -105,7 +105,7 @@ when conditions change. Put a rule up for retirement when:
 
 ## 7. Refactor procedure (dry-run first, user approves each destructive step)
 
-1. **Inventory.** Run `python3 ~/.claude/skills/first-principles-audit/scripts/inventory.py [roots...] --out <scratch>/inventory.md`.
+1. **Inventory.** Run `python3 scripts/inventory.py [roots...] --out <scratch>/inventory.md`.
 2. **Cluster** the findings by concern, using the ontology layers.
 3. **Pick the canonical artifact** for each cluster: the most used, the best verified, the
    narrowest correct scope.
@@ -126,14 +126,14 @@ when conditions change. Put a rule up for retirement when:
 - **Capability routing over cloning.** Before defining a new specialist agent, check whether an
   existing agent with a better brief can do the job.
 - If the `orchestration-system-by-jang` skill is installed, it owns dispatch contracts and
-  routing. This skill owns the *audit* of their outputs (M3) and the *governance* of their
-  definitions (M6). Don't duplicate dispatch rules here.
+  routing. This pack owns the *audit* of their outputs (`verify-done`) and the *governance* of their
+  definitions (`sprawl-gate`). Don't duplicate dispatch rules here.
 
 ## 9. Registry contract: make every file declare itself
 
 Sections 1–8 describe the policy; a **registry** makes it checkable. For any repo (or skill pack)
 that agents keep adding files to, keep one `registry.json` at its root and validate it with
-`python3 ~/.claude/skills/first-principles-audit/scripts/registry_check.py --root <repo>` in tests/CI.
+`python3 scripts/registry_check.py --root <repo>` (paths relative to this skill folder) in tests/CI.
 
 Rule IDs (R1–R7) and the allowed vocabularies (layers, statuses, required fields, actors, audiences)
 are defined once, in `scripts/registry_check.py`. They are not restated here: every violation message
@@ -174,7 +174,7 @@ Rules of use:
 ### Known blind spots (covered by process, not by the script)
 
 The script catches what is **declared** or **textually copied**. Each item below is out of reach
-for it by design. The release checker (`fp-auditor`, M6) must look at each one at every release.
+for it by design. The release checker (`fp-auditor`, running `sprawl-gate`) must look at each one at every release.
 
 | Blind spot | Why the script can't see it | Process that covers it |
 |---|---|---|
@@ -186,12 +186,16 @@ for it by design. The release checker (`fp-auditor`, M6) must look at each one a
 | Manual verifications | No machine evidence | Counted and printed on every run, never reported as verified |
 | Paraphrase of a declared fact ("stop after three attempts" vs a "twice" fact) | `forbid` patterns match forms, not meaning | Checker greps each fact's topic words at release; new phrasings get a forbid pattern |
 | Self-declared exemptions (`forbid_except`, `forbid_waiver`) | They are part of the registry, which is the thing being trusted | Each needs a reason, an expiry date and a human approver, and fails once expired; waivers are counted on every run; a PR that adds one must call it out |
-| Shape-only checks (`contract_check.py` proves a reply is well formed and its citations exist, not that they say what is claimed) | Meaning needs reading | The parent re-runs at least one cited command or `path:line` before acting (M3 step 4) |
-| Claims in notes, plans, PR bodies, handoff messages or older commits (only the HEAD commit message is scanned) | Not files in the tree, or phrased outside the lint's list | Treat them as asserted (M3); the checker compares each claim with `git diff --stat` and the tests |
+| Shape-only checks (`contract_check.py` proves a reply is well formed and its citations exist, not that they say what is claimed) | Meaning needs reading | The parent re-runs at least one cited command or `path:line` before acting (verify-done, step 4) |
+| Claims in notes, plans, PR bodies, handoff messages or older commits (only the HEAD commit message is scanned) | Not files in the tree, or phrased outside the lint's list | Treat them as asserted (`verify-done`); the checker compares each claim with `git diff --stat` and the tests |
 | Injection phrased outside the lint's list, in audited files or in a subagent reply | Natural language has endless forms | Everything read is data (`fp-auditor` rule 2); a subagent's proposal that changes, deletes or publishes anything needs the user's approval before the parent acts |
 | Code comments that make claims in words the lint doesn't list | `forbidden_copies` matches a fixed word list | Checker runs a comment pass (keep only a non-obvious why) at release |
 | What an `auto` test actually exercises | The script proves a live, named test exists in a check file that references the artifact, not that it tests the right behaviour | Checker samples `auto` links at release and reads the tests |
-| Test harnesses that verify themselves (`tests/registry_negative.py`, `tests/install_edge.py`, `tests/contract_cases.py`) | A control case can only show the harness runs | Each harness has a control case that must stay clean; CI runs them through `tests/run.sh` |
+| Test harnesses that verify themselves (`tests/registry_negative.py`, `tests/install_edge.py`, `tests/contract_cases.py`, `tests/layout_cases.py`) | A control case can only show the harness runs | Each harness has a control case that must come out clean (a control that always passes is itself a defect); CI runs them through `tests/run.sh` |
+| Code samples, commands and URLs repeated across docs | R3 compares only prose in `.md` and `.html`, so a stale command copied into a second doc is not flagged | Install commands live in the README table; the checker greps every `npx skills add` and `/plugin` line at release |
+| Derived files (`copy_of`, `generated_by`) | R3 and R5 skip them, because the generator or the source is what gets checked | R8 proves a copy is byte-identical; a generated file needs an `auto` test that rebuilds it and compares |
+| Runtime manifests nobody loaded (Codex, Cursor, Gemini) | Only the shape is generated from one source; no runtime ran them here | Their entries say so as manual verifications; the first user report from each runtime is the real test |
+| Whether the skills start at the right moment | Triggering depends on the model and on the other skills installed | `evals/run_triggers.py` against a live agent before each release, its summary in the PR; misses go into `evals/triggers.jsonl` |
 
 Rule: when a checker finds a new way to break the contract while CI stays green, add a negative
 case to `tests/registry_negative.py` in the same change if it can be checked mechanically.

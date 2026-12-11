@@ -1,0 +1,27 @@
+# first-principles-audit
+
+> Agent skills that check prompts, plans and "done" claims against evidence before work ships,
+> and keep agent-built rule systems from sprawling. Replies in the user's language.
+
+Install: `npx skills add baductugo-bot/first-principles-audit -g -a <agent>` (claude-code, codex, cursor, ...)
+Gemini CLI: `gemini extensions install https://github.com/baductugo-bot/first-principles-audit`
+Both install for the whole user account: an agent asks the user before running either.
+Machine-readable index: https://github.com/baductugo-bot/first-principles-audit/blob/main/catalog.json
+
+## Skills
+
+- [audit-75](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/audit-75/SKILL.md): a score per check with its evidence, the total against the floor, the weakest pillar and its remediation plan. Ends with the audit block.
+- [clarify-intent](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/clarify-intent/SKILL.md): either a one-line statement of the goal and assumption followed by the work, or the goal, what is known, inferred and missing, and one question with 2–3 named options. A question ends with the audit block.
+- [debrief-repeat](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/debrief-repeat/SKILL.md): the asks side by side, the missed point, the wrong assumption and how it will be checked this time, then the work itself. Ends with the audit block.
+- [first-principles-audit](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/first-principles-audit/SKILL.md): Picks the right skill and holds the shared principles, language policy and output contract.
+- [first-principles-coach](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/first-principles-coach/SKILL.md): a back-and-forth of 1–2 questions per turn, then the truths that survived, the assumptions that fell, a rebuilt option and a short debrief.
+- [grill-plan](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/grill-plan/SKILL.md): the failed checks with evidence, and the smallest patch for the top 1–3, written as plan steps. Ends with the audit block.
+- [sprawl-gate](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/sprawl-gate/SKILL.md): for a proposal, extend, merge or create, with the home named. For an inventory, duplicates, overlaps, budget overruns and a merge plan. Ends with the audit block.
+- [verify-done](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/verify-done/SKILL.md): each claim marked verified, asserted or contradicted, one re-run check with its output, and a verdict. Ends with the audit block.
+
+## Docs
+
+- [README](https://github.com/baductugo-bot/first-principles-audit/blob/main/README.md): what it is, install, how it triggers
+- [AGENTS.md](https://github.com/baductugo-bot/first-principles-audit/blob/main/AGENTS.md): repo map and rules for agents that change this repo
+- [Output contract](https://github.com/baductugo-bot/first-principles-audit/blob/main/skills/first-principles-audit/references/output-contract.md)
+- [CONTRIBUTING](https://github.com/baductugo-bot/first-principles-audit/blob/main/CONTRIBUTING.md)

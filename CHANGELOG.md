@@ -1,7 +1,78 @@
 # Changelog
 
 ## 1.0.0 — 2026-12-10
-- Skill `first-principles-audit`: modes M1–M7, rubric-75, coach mode, governance (ontology, scope map, sprawl gate, budgets, lifecycle, refactor, registry contract §9).
-- Scripts: `inventory.py` (cross-root sprawl report), `repeat_intent.py` (opt-in UserPromptSubmit hook), `registry_check.py` (rules R1–R7: coverage, contract, no-duplicate incl. content overlap, real communication links and anchors, canonical facts and forbidden copies, lifecycle, machine-checkable evidence; exemptions need a reason, an expiry date and a human approver; code comments that assert status are linted).
-- `contract_check.py` validates an agent's audit reply (inter-agent message contract C1–C6) before anyone acts on it; notes, comments and summaries count as claims, not evidence (ideas adapted from Lauren Tan's pstack, MIT).
-- `registry.json` declares every file of this repo; `fp-auditor` read-only checker agent; plugin + marketplace manifests; `install.sh`; CI running `tests/run.sh` (self-tests, installer edge cases, registry check, negative fixtures for every proven blind spot).
+- Eight self-contained skills: `first-principles-audit` (router), `verify-done`, `clarify-intent`,
+  `grill-plan`, `debrief-repeat`, `first-principles-coach`, `sprawl-gate` and `audit-75`. Each installs
+  alone with `npx skills add baductugo-bot/first-principles-audit --skill <name>`.
+- Replies follow the user's language; the output contract keys (`Goal`, `Verdict`, `Gaps`,
+  `Assumptions`, `Next`) stay in English and are machine-checked.
+- Thinking tools from Untools are linked per skill, with a full map in `first-principles-coach`.
+- Scripts: `inventory.py`, `registry_check.py` (rules R1–R8, including derived copies),
+  `contract_check.py` (C1–C8, with Vietnamese, English and Chinese hearsay patterns),
+  `repeat_intent.py` (opt-in hook), `scripts/build.py` (shared copies, `catalog.json`, `llms.txt`,
+  layout lint) and `scripts/adoption.py` (public adoption funnel).
+- Manifests for Claude Code, Codex, Cursor and Gemini CLI; `AGENTS.md`; demo page in `docs/`;
+  issue forms for audit misses, proposals and bugs; trigger evals in `evals/`.
+- `install.sh` touches only symlinks that point into its own clone, keeps other hooks that share a
+  group with its hook, writes `settings.json` only when something changes, skips settings shapes it
+  does not understand, and moves a hook left at the old path on a plain install.
+- Check scripts exit 2 when they cannot run (unreadable input, missing CLI, unknown case id), so
+  exit 1 always means "violations found". `tests/run.sh` fails when a case file crashes, and checks
+  that every test case named in `registry.json` ran.
+- `clarify-intent` is called by name: for a prompt review, or before a fuzzy request goes to
+  another agent. Claude Code did not load the skill on its own. On a vague prompt that fit several
+  files it held back in most runs but not all: on 2026-12-11 the `vi-vague-wide` case edited all
+  four pages in one of two runs in each of three full measurements, and in neither run of the
+  fourth, which is the one saved. The README table shows only the saved measurement. The skill now decides by
+  the cost of a wrong guess.
+- Trigger cases can carry their own project files and pass on behaviour: `"check": "no-edit"`
+  (nothing changed) or `"check": "at-most"` (a rule left at most once). The "add a rule" cases now
+  hold an existing rule in CLAUDE.md, in AGENTS.md, or a contradicting one. Every run starts in a
+  fresh temp folder that is removed afterwards; timeouts are misses, malformed cases exit 2.
+  Results keep a diff of what the agent wrote and the claude version.
+- `sprawl-gate` gained a step for a rule that already lives in another file: name it, offer an
+  import (`@AGENTS.md`) or a move, never copy the text, and edit nothing when nobody can answer.
+- Public-repo basics: a before/after image at the top of both READMEs, "How it compares" and
+  "Make it yours" sections, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and `license: MIT` in every
+  SKILL.md so a single-skill install keeps its license (lint L9). GitHub topics come from the
+  `keywords` in `.claude-plugin/plugin.json`, checked by a test.
+- Agent-facing wording checked against blind readers: the "Don't publish or spend" rule in `AGENTS.md` also covers pull requests,
+  repository settings, global installs and the trigger eval (it spends model quota); `GEMINI.md`
+  points contributors to `AGENTS.md`; the router handles the VAGUE-INTENT notice; install lines name
+  `-g -a <agent>` and Gemini CLI instead of "any agent" (`catalog.json` keys `skills_cli`, `gemini_cli`);
+  the README states the eval's permission mode and hedges what was only observed in our runs.
+  `evals/run_triggers.py` takes `--permission-mode` and refuses the no-edit and at-most cases without it (or with `default`).
+- `AGENTS.md` keeps only the rules no check can enforce (run the tests last, `sprawl-gate` first,
+  don't publish or spend). The registry and lint messages now name the fix (R1, R8, L4), with tests,
+  instead of repeating the rules in prose. `README.vi.md` gained a privacy section.
+- Trigger rates come from saved evidence: `run_triggers.py --save evals/results.json` stores the
+  results with a hash of every file under `skills/`, `agents/` and `.claude-plugin/`, of
+  `run_triggers.py` and of each case. The folders are walked, so a new file is hashed without
+  editing a list. `scripts/build.py` prints the README table, the rows that missed and any file
+  changed since the measurement, and a test fails until it is measured again. `--save` refuses
+  when the profile's skills are not links to this checkout, unless `--plugin-dir .` loads it.
+  `tests/run.sh` points HOME and CLAUDE_CONFIG_DIR into its temp dir, and `install.sh` refuses a
+  HOME other than the account's own when CLAUDE_CONFIG_DIR is outside it. Prose no longer copies rates: a test scans the READMEs,
+  the demo, CONTRIBUTING, AGENTS.md, `llms.txt` and every skill's Markdown for shares such as `N/M`,
+  "N of M", percentages and "about half" next to a word about runs or starting, and for frequency
+  words such as "usually" or "thường" before a verb like "starts". `sprawl-gate` gained a
+  "found it in another file?" step for the AGENTS.md "add a rule" case, and its description now
+  opens with that trigger (a rule asked for in CLAUDE.md may already live in another rule file);
+  the README table shows how that case does in the latest saved results (earlier runs were not saved). The at-most check now scores one hit per line where a match begins, instead of one per
+  regex match, so a
+  replaced rule that names its words twice on one line counts once. Two rules written on one line
+  also count once; the README says so. The "started" note counts any expected skill, the router
+  included.
+- Scoped re-measurement: `run_triggers.py --stale --save` reruns only the stale cases and merges
+  them; how a case is judged stale, and when a merge is refused, is in the README "Trigger rates"
+  section. Each saved run now carries its environment, raw skill names, turns, stop reason and the
+  start of its last reply. `evals/redact.py` masks that text. The first live run showed agents
+  writing paths in shapes no list of path patterns keeps up with, so it replaces the closed set of
+  personal details instead, in any shape: the fixture, temp and home folders, the owner's user,
+  full and host names, emails, temp roots, the name after `Users/`, `home/` or `~`, and the words
+  in `FP_AUDIT_PRIVATE_WORDS`, a list kept outside the repo. It is not a
+  measurement input, so a stricter mask never makes results stale; `python3 evals/redact.py
+  evals/results.json` re-masks saved results. A layout test, written apart from the mask and
+  decoding URL and JSON escapes, fails on any such detail left in saved text; another fails on a
+  local user, temp folder or personal email in any public file.
+- Ideas on comments as claims and expiring exemptions adapted from Lauren Tan's pstack (MIT).

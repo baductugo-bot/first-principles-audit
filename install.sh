@@ -1,12 +1,46 @@
 #!/usr/bin/env bash
-# Install first-principles-audit globally (symlinks, so `git pull` updates it).
-#   ./install.sh            install the skill + fp-auditor agent
+# Install the first-principles-audit skills globally from a clone (symlinks, so `git pull` updates them).
+# Without a clone, use: npx skills add baductugo-bot/first-principles-audit   (copies, no hook)
+#   ./install.sh            install every skill in skills/ + the fp-auditor agent (moves a hook left at the v1.0.0 path)
 #   ./install.sh --hook     also add the repeat/vague-intent UserPromptSubmit hook (backs up settings.json)
-#   ./install.sh --uninstall remove the symlinks and the hook entry
+#   ./install.sh --uninstall remove the symlinks that point into this clone and the hook entry
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILL_SRC="$REPO/skills/first-principles-audit"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# Two test mistakes would change a real profile: moving HOME but leaving CLAUDE_CONFIG_DIR on the
+# real profile (or setting it from the old $HOME on the same line), and moving only
+# CLAUDE_CONFIG_DIR, since this script also links into $HOME/.claude. Refuse both mixes.
+# Tests stand in for the account's home and the temp roots with FP_AUDIT_ACCOUNT_HOME and
+# FP_AUDIT_TEMP_ROOTS (colon-separated); tests/run.sh drops any inherited value.
+real() { # resolve symlinks in the part of the path that exists
+  if [[ -d "$1" ]]; then (cd "$1" && pwd -P); else printf '%s/%s' "$(real "$(dirname "$1")")" "$(basename "$1")"; fi
+}
+under_temp() {
+  local roots r
+  IFS=: read -r -a roots <<< "${FP_AUDIT_TEMP_ROOTS:-${TMPDIR:-/tmp}:/tmp:$(python3 -c 'import tempfile; print(tempfile.gettempdir())')}"
+  for r in "${roots[@]}"; do
+    [[ -n "$r" ]] || continue
+    r="$(real "$r")"; r="${r%/}"
+    [[ -n "$r" && "$1" == "$r"/* ]] && return 0
+  done
+  return 1
+}
+if [[ -n "${CLAUDE_CONFIG_DIR:-}" ]]; then
+  ACCOUNT_HOME="${FP_AUDIT_ACCOUNT_HOME:-$(python3 -c 'import os, pwd; print(pwd.getpwuid(os.getuid()).pw_dir)')}"
+  H="$(real "$HOME")"; C="$(real "$CLAUDE_CONFIG_DIR")"
+  if [[ "$H" != "$(real "$ACCOUNT_HOME")" && "$C" != "$H"/* ]]; then
+    echo "install.sh: HOME ($HOME) is not your account's home and CLAUDE_CONFIG_DIR ($CLAUDE_CONFIG_DIR) is" \
+         "outside it, so this run would change another profile. Set CLAUDE_CONFIG_DIR inside HOME, or unset it." >&2
+    exit 2
+  fi
+  if [[ "$H" == "$(real "$ACCOUNT_HOME")" ]] && under_temp "$C" && ! under_temp "$H"; then
+    echo "install.sh: CLAUDE_CONFIG_DIR ($CLAUDE_CONFIG_DIR) is a temp folder but HOME is your real home, and this" \
+         "script also links into \$HOME/.claude. Move HOME into the temp folder too." >&2
+    exit 2
+  fi
+fi
+SKILLS=()
+for d in "$REPO"/skills/*/; do SKILLS+=("$(basename "$d")"); done
 AGENT_SRC="$REPO/agents/fp-auditor.md"
 HOMES=("$HOME/.claude")
 if [[ -n "${CLAUDE_CONFIG_DIR:-}" ]]; then mkdir -p "$CLAUDE_CONFIG_DIR"; fi
@@ -15,41 +49,75 @@ if [[ -n "${CLAUDE_CONFIG_DIR:-}" && "$(cd "$CLAUDE_CONFIG_DIR" 2>/dev/null && p
   HOMES+=("$CLAUDE_CONFIG_DIR")
 fi
 SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
-HOOK_CMD="python3 \"$HOME/.claude/skills/first-principles-audit/scripts/repeat_intent.py\""
+HOOK_CMD="python3 \"$HOME/.claude/skills/debrief-repeat/scripts/repeat_intent.py\""
 
-link() { # link SRC DEST: create/refresh a symlink without clobbering a real file
+owned() { [[ -L "$1" && "$(readlink "$1")" == "$REPO"/* ]]; }
+
+link() {
   local src="$1" dest="$2"
-  if [[ -L "$dest" ]]; then rm "$dest"
+  if owned "$dest"; then rm "$dest"
+  elif [[ -L "$dest" ]]; then
+    echo "skip: $dest links to $(readlink "$dest"), not this clone (remove it first)" >&2; return 0
   elif [[ -e "$dest" ]]; then
     echo "skip: $dest exists and is not a symlink (move it away first)" >&2; return 0
   fi
   ln -s "$src" "$dest" && echo "linked $dest -> $src"
 }
 
-hook() { # hook add|remove
+hook() {
   python3 - "$SETTINGS" "$HOOK_CMD" "$1" <<'PY'
 import json, shutil, sys, time, os
 path, cmd, action = sys.argv[1:4]
+OURS = ("skills/debrief-repeat/scripts/repeat_intent.py", "skills/first-principles-audit/scripts/repeat_intent.py")
+OLD = OURS[1]
+
+def skip(why):
+    print(f"{path}: {why}; hook not changed", file=sys.stderr)
+    sys.exit(0)
+
+def ours(h):
+    return isinstance(h, dict) and any(o in str(h.get("command", "")) for o in OURS)
+
 exists = os.path.exists(path)
-if action == "remove" and not exists:
+if action != "add" and not exists:
     sys.exit(0)
 try:
-    data = json.load(open(path)) if exists else {}
-except ValueError:
-    print(f"{path} is not valid JSON; hook not changed", file=sys.stderr); sys.exit(0)
-groups = data.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
-before = len(groups)
-groups[:] = [g for g in groups if not any("repeat_intent.py" in h.get("command", "") for h in g.get("hooks", []))]
-if action == "remove" and len(groups) == before:
+    data = {}
+    if exists:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+except (ValueError, OSError) as e:
+    skip(f"not readable JSON ({e.__class__.__name__})")
+if not isinstance(data, dict):
+    skip("top level is not an object")
+hooks = data.get("hooks")
+hooks = {} if hooks is None else hooks
+if not isinstance(hooks, dict):
+    skip('"hooks" is not an object')
+groups = hooks.get("UserPromptSubmit")
+groups = [] if groups is None else groups
+if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("hooks", []), list) for g in groups):
+    skip('"hooks.UserPromptSubmit" is not a list of hook groups')
+if action == "migrate" and not any(ours(h) and OLD in str(h.get("command", "")) for g in groups for h in g.get("hooks", [])):
     sys.exit(0)
-if action == "add":
-    groups.append({"hooks": [{"type": "command", "command": cmd, "timeout": 5}]})
+kept = []
+for g in groups:
+    rest = [h for h in g.get("hooks", []) if not ours(h)]
+    if rest or not g.get("hooks"):
+        kept.append(dict(g, hooks=rest) if "hooks" in g else g)
+if action in ("add", "migrate"):
+    kept.append({"hooks": [{"type": "command", "command": cmd, "timeout": 5}]})
+if kept == groups:
+    print(f"hook {action}: no change to {path}")
+    sys.exit(0)
+hooks["UserPromptSubmit"] = kept
+data["hooks"] = hooks
 if exists:
-    bak = f"{path}.bak-fp-audit-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
-    if not os.path.exists(bak):
-        shutil.copy2(path, bak)
+    shutil.copy2(path, f"{path}.bak-fp-audit-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
 os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-json.dump(data, open(path, "w"), indent=2, ensure_ascii=False)
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+    f.write("\n")
 print(f"hook {action}: {path}")
 PY
 }
@@ -57,8 +125,9 @@ PY
 case "${1:-}" in
   --uninstall)
     for h in "${HOMES[@]}"; do
-      for t in "$h/skills/first-principles-audit" "$h/agents/fp-auditor.md"; do
-        if [[ -L "$t" ]]; then rm "$t"; echo "removed $t"; fi
+      for t in "${SKILLS[@]/#/$h/skills/}" "$h/agents/fp-auditor.md"; do
+        if owned "$t"; then rm "$t"; echo "removed $t"
+        elif [[ -L "$t" ]]; then echo "skip: $t links to $(readlink "$t"), not this clone" >&2; fi
       done
     done
     hook remove; exit 0 ;;
@@ -66,9 +135,11 @@ esac
 
 for h in "${HOMES[@]}"; do
   mkdir -p "$h/skills" "$h/agents"
-  link "$SKILL_SRC" "$h/skills/first-principles-audit"
+  for s in "${SKILLS[@]}"; do link "$REPO/skills/$s" "$h/skills/$s"; done
   link "$AGENT_SRC" "$h/agents/fp-auditor.md"
 done
-chmod +x "$SKILL_SRC/scripts/"*.py
-if [[ "${1:-}" == "--hook" ]]; then hook add; fi
-echo "done. Verify: python3 \"$SKILL_SRC/scripts/inventory.py\" --query \"audit prompt intent\""
+chmod +x "$REPO"/skills/*/scripts/*.py
+if [[ "${1:-}" == "--hook" ]]; then hook add
+else hook migrate
+fi
+echo "done: ${#SKILLS[@]} skills. Verify: python3 \"$REPO/skills/sprawl-gate/scripts/inventory.py\" --query \"audit prompt intent\""

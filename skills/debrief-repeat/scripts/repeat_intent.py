@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: flag repeated or vague intent so Claude runs first-principles-audit.
+"""UserPromptSubmit hook: flag repeated or vague intent so Claude debriefs a repeat or asks before guessing.
 
 Reads the hook JSON from stdin ({"prompt", "cwd", "session_id", ...}).
 Prints a hookSpecificOutput.additionalContext notice only when it detects:
-  - repeat: the prompt is similar (token Jaccard >= FP_AUDIT_SIM, default 0.55) to one
-    sent in the same cwd within FP_AUDIT_WINDOW_H hours (default 6),
+  - repeat: the prompt is similar (token Jaccard >= FP_AUDIT_SIM) to one
+    sent in the same cwd within FP_AUDIT_WINDOW_H hours (defaults: SIM and WINDOW below),
     or it contains explicit repeat markers ("lại sai", "vẫn", "again", "still"...)
   - vague: a short prompt made of vague verbs ("làm cho đẹp", "fix it", "tối ưu")
 Otherwise it prints nothing. It never blocks the prompt and always exits 0.
 
-State: local JSONL per cwd under ~/.claude/state/fp-audit/ (last 30 prompts,
-truncated to 400 chars). Nothing leaves the machine. Set FP_AUDIT_OFF=1 to disable.
+State: local JSONL per cwd under ~/.claude/state/fp-audit/ (the last KEEP prompts,
+each cut short). The script itself sends nothing over the network, but a REPEAT-INTENT notice
+quotes the start of the earlier prompt, and the agent passes the notice to its model with the
+chat. Set FP_AUDIT_OFF=1 to disable.
 """
 from __future__ import annotations
 
@@ -71,9 +73,11 @@ def main() -> int:
     if f.exists():
         for line in f.read_text(encoding="utf-8", errors="replace").splitlines()[-KEEP:]:
             try:
-                history.append(json.loads(line))
-            except Exception:
-                pass
+                h = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(h, dict) and isinstance(h.get("t"), (int, float)) and isinstance(h.get("p"), str):
+                history.append(h)
 
     cur = toks(prompt)
     best, best_prev = 0.0, None
@@ -95,18 +99,19 @@ def main() -> int:
     if best >= SIM:
         notes.append(
             f"REPEAT-INTENT (similarity {best:.2f}) with an earlier prompt in this folder: "
-            f"\"{best_prev[:160]}\". Run first-principles-audit M4: name what the earlier attempt missed "
+            f"\"{best_prev[:160]}\". Run the debrief-repeat skill: name what the earlier attempt missed "
             "and how you will verify with fresh evidence this time, before redoing the work."
         )
     elif REPEAT_MARKERS.search(prompt):
         notes.append(
             "REPEAT-MARKER: the user signals the same intent again or a fix that still fails. "
-            "Run first-principles-audit M4 (and the two-strike stop if the same approach failed twice)."
+            "Run the debrief-repeat skill (and the two-strike stop if the same approach failed twice)."
         )
     if len(prompt.split()) <= 6 and VAGUE.match(prompt):
         notes.append(
-            "VAGUE-INTENT: the prompt has no target or success condition. Run first-principles-audit M1: "
-            "restate the goal in one sentence and ask at most one sharp question, or proceed on a stated assumption."
+            "VAGUE-INTENT: the prompt has no target or success condition. If several files or readings fit, "
+            "ask one question that names them before changing anything; if one small target fits, state "
+            "the assumption and go ahead. The clarify-intent skill reviews the prompt in depth."
         )
     if notes:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
