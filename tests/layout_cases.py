@@ -80,12 +80,12 @@ PROSE = ["README.md", "README.vi.md", "scripts/demo.template.html", "CONTRIBUTIN
          *sorted(str(f.relative_to(REPO)) for f in (REPO / "skills").rglob("*.md"))]
 
 
-def private_hits(text):
-    """Any name the owner is known by on this machine, or listed in $FP_AUDIT_PRIVATE_WORDS, as a plain
-    case-insensitive substring. The list comes from evals/redact.py (it is the definition of the set); the
+def private_hits(text, words=None):
+    """Any of `words` (default: every name this machine knows its owner by, and the listed words) as a
+    plain case-insensitive substring. The set comes from evals/redact.py (it is the definition); the
     matching here is looser than the mask's whole-word match, so a near miss still fails."""
     low = text.lower()
-    return [n for n, _ in redact.private_words() if n.lower() in low]
+    return [n for n in (words if words is not None else [n for n, _ in redact.private_words()]) if n.lower() in low]
 
 
 def local_paths(text):
@@ -123,7 +123,7 @@ def local_literals(path):
         text = path.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError):
         return []
-    return LOCAL_LITERAL.findall(text) + private_hits(text)
+    return LOCAL_LITERAL.findall(text) + private_hits(text, redact.listed_words())
 
 
 def prose_copies_no_rate(text):

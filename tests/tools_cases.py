@@ -184,7 +184,7 @@ report("triggers: each saved run records its environment, raw skill names, turns
        and run0["measured"]["runs"] == 1 and run0.get("raw") == [] and run0.get("turns") == 2
        and run0.get("stop") == "success" and "<fixture>" in run0.get("reply", "") and "rate" not in s["summary"])
 edge = str(pathlib.Path(tempfile.gettempdir()) / "fp-trigger-edge" / "x")
-cut = [run_triggers.changes({"f": ("file", 0, b"")}, {"f": ("file", 0, ("y" * n + edge).encode())}) for n in range(3940, 4010)]
+cut = [run_triggers.changes({"f": ("file", 0, b"")}, {"f": ("file", 0, ("y" * n + " " + edge).encode())}) for n in range(3940, 4010)]
 report("triggers: a temp path at the 4000-character cut of a diff is masked, not split",
        all(tempfile.gettempdir()[:12] not in d for d in cut))
 pwd_save = T / "pwd.json"
@@ -211,6 +211,12 @@ listed = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, s
                         env={**os.environ, "FP_AUDIT_PRIVATE_WORDS": "Zeta Unit,AcmeOrg"}, text=True, capture_output=True).stdout
 report("triggers: redact.masked() hides the words listed in $FP_AUDIT_PRIVATE_WORDS, kept outside the repo",
        listed.strip() == "Org: <private>, <private>; AcmeOrgX and a /verify-done")
+linux = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import redact; "
+                        "print(redact.masked('https://a.io/tmp/x src/tmp/a /tmp/x by runner'), redact.listed_words())",
+                        str(REPO / "evals")], env={**os.environ, "TMPDIR": "/tmp", "USER": "runner", "LOGNAME": "runner",
+                                                   "FP_AUDIT_PRIVATE_WORDS": ""}, text=True, capture_output=True).stdout
+report("triggers: on a Linux CI runner (temp root /tmp, user runner) the mask keeps URLs and src/tmp, and no word is listed",
+       linux.strip() == "https://a.io/tmp/x src/tmp/a <tmp>/x by <user> []")
 early = redact.masked("if (a < b) return;\n" + "y" * 5000, limit=4000)
 report("triggers: redact.masked() keeps a long diff whole up to its limit when the text holds a <",
        len(early) == 4000)

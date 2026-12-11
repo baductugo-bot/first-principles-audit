@@ -49,6 +49,13 @@ def known(cwd: str | None) -> list[tuple[str, str]]:
 PRIVATE_ENV = "FP_AUDIT_PRIVATE_WORDS"
 
 
+def listed_words() -> list[str]:
+    """The words the owner listed in $FP_AUDIT_PRIVATE_WORDS, the only ones a public file is checked for:
+    the user and host names of the machine running the check (a CI runner is called "runner") are
+    ordinary words in a public file, and secret only in text saved from that machine."""
+    return [w.strip() for w in re.split(r"[,\n]", os.environ.get(PRIVATE_ENV, "")) if len(w.strip()) >= 3]
+
+
 @functools.lru_cache(maxsize=1)
 def private_words() -> tuple[tuple[str, str], ...]:
     """Every name this machine knows its owner by, plus the words the owner lists outside the repo.
@@ -65,7 +72,7 @@ def private_words() -> tuple[tuple[str, str], ...]:
         pass
     host = socket.gethostname()
     names |= {(host, "<host>"), (host.split(".")[0], "<host>")}
-    names |= {(w.strip(), "<private>") for w in re.split(r"[,\n]", os.environ.get(PRIVATE_ENV, ""))}
+    names |= {(w, "<private>") for w in listed_words()}
     return tuple(sorted({(n.strip(), m) for n, m in names if len(n.strip()) >= 3}, key=lambda x: -len(x[0])))
 
 
@@ -78,7 +85,10 @@ def masked(text: str, cwd: str | None = None, limit: int | None = None) -> str:
     """Replace the closed set of personal details (see the module notes); cut at `limit` without splitting
     a placeholder. Idempotent."""
     for p, m in known(cwd):
-        text = text.replace(p, m)
+        if len(re.findall(r"[/\\]", p)) >= 3:  # a deep, specific folder: replace it wherever it appears
+            text = text.replace(p, m)
+        else:  # a short root such as Linux's /tmp: only as a whole path, not inside a URL or src/tmp
+            text = re.sub(rf"(?<![\w.~-]){re.escape(p)}(?![\w-])", m, text)
     text = EMAIL.sub("<email>", text)  # before names, so a listed word inside an address leaves no half email
     for pattern, m in identities():
         text = pattern.sub(m, text)
