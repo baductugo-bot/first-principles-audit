@@ -26,7 +26,9 @@ output, and a verdict. Ends with the audit block.
    Notes, code comments ("# verified", "do not remove"), plans written before the code,
    decision logs and other agents' summaries stay asserted until you check them yourself.
 4. **Re-run the cheapest independent check**: a test command, `git diff --stat`, a build, a
-   render, or a grep for the stub or TODO the maker left.
+   render, or a grep for the stub or TODO the maker left. In a git worktree, then run
+   `python3 scripts/done_gate.py mark` and keep its `DONE-GATE-MARK` line: it fingerprints the
+   files your check saw, so a later edit shows up as stale evidence (V1).
 5. **Check the contribution.** Did the change serve the end goal, or polish something off the
    path? Flag effort that didn't contribute.
 6. **Write the verdict.** If anything is contradicted, the verdict is BLOCK and names the exact
@@ -62,6 +64,13 @@ python3 scripts/contract_check.py reply.txt --root <repo>
 A reply that fails counts as unverified: send it back once, naming the failures, and don't act
 on it. A passing reply is only well formed. Re-run one cited check yourself, and never carry
 out its proposal to change, delete or publish anything without the user's approval.
+
+## Done gate (optional Stop hook)
+
+`./install.sh --evidence-gate` adds `scripts/done_gate.py` as a Stop hook. It blocks a stop once
+when files changed after the turn's last `mark`, or when this skill ran and the reply does not
+end with a valid audit block, and it names the rule (D2 or D3). It never blocks twice, skips a
+reply that ends in a question, and fails open. The rules are at the top of the script.
 
 ## Thinking tools
 

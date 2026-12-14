@@ -18,6 +18,8 @@ These parts touch your files or your agent's settings, so they are the ones wort
 | `install.sh` | Links the skills and the `fp-auditor` agent into your Claude Code folders and makes the scripts in the clone executable. It replaces only links that point into this clone, and moves a hook left at an older path in `settings.json` | `~/.claude/skills`, `~/.claude/agents` and the same under `$CLAUDE_CONFIG_DIR` when it is set; the scripts in the clone; `settings.json` and a backup next to it, only when it moves an old hook |
 | `install.sh --hook` | Adds one `UserPromptSubmit` hook to `settings.json` and keeps the other hooks | `settings.json`, plus a backup next to it |
 | `skills/debrief-repeat/scripts/repeat_intent.py` | The optional hook. It reads each prompt to spot a repeat and never blocks the prompt | Recent prompts per folder, shortened, under `~/.claude/state/fp-audit/`; the limits are at the top of the script |
+| `install.sh --evidence-gate` | Adds one `Stop` hook to `settings.json` and keeps the other hooks | `settings.json`, plus a backup next to it |
+| `skills/verify-done/scripts/done_gate.py` | The optional Stop hook and `mark` command. It reads the transcript Claude Code names and runs `git` read-only in the folder a mark named; it blocks a stop at most once | Nothing |
 | The other scripts in `skills/*/scripts/` and `scripts/` | Read files and print reports. `scripts/build.py` rewrites the generated files of this repo | Only a path you pass: `inventory.py --out`, `adoption.py --history` |
 | `evals/run_triggers.py` | Runs `claude -p` on the trigger cases | A temp folder that is removed after each run |
 

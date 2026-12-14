@@ -3,7 +3,9 @@
 # Without a clone, use: npx skills add baductugo-bot/first-principles-audit   (copies, no hook)
 #   ./install.sh            install every skill in skills/ + the fp-auditor agent (moves a hook left at the v1.0.0 path)
 #   ./install.sh --hook     also add the repeat/vague-intent UserPromptSubmit hook (backs up settings.json)
-#   ./install.sh --uninstall remove the symlinks that point into this clone and the hook entry
+#   ./install.sh --evidence-gate also add the evidence-gate Stop hook (done_gate.py, see GATE_CMD below)
+#                           (combine: ./install.sh --hook --evidence-gate)
+#   ./install.sh --uninstall remove the symlinks that point into this clone and both hook entries
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -50,6 +52,7 @@ if [[ -n "${CLAUDE_CONFIG_DIR:-}" && "$(cd "$CLAUDE_CONFIG_DIR" 2>/dev/null && p
 fi
 SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 HOOK_CMD="python3 \"$HOME/.claude/skills/debrief-repeat/scripts/repeat_intent.py\""
+GATE_CMD="python3 \"$HOME/.claude/skills/verify-done/scripts/done_gate.py\""
 
 owned() { [[ -L "$1" && "$(readlink "$1")" == "$REPO"/* ]]; }
 
@@ -64,12 +67,16 @@ link() {
   ln -s "$src" "$dest" && echo "linked $dest -> $src"
 }
 
-hook() {
-  python3 - "$SETTINGS" "$HOOK_CMD" "$1" <<'PY'
+hook() { # hook ACTION [EVENT]: add, migrate or remove our entry; EVENT is UserPromptSubmit (default) or Stop
+  local event="${2:-UserPromptSubmit}" cmd="$HOOK_CMD" timeout=5
+  [[ "$event" == Stop ]] && { cmd="$GATE_CMD"; timeout=10; }
+  python3 - "$SETTINGS" "$cmd" "$1" "$event" "$timeout" <<'PY'
 import json, shutil, sys, time, os
-path, cmd, action = sys.argv[1:4]
-OURS = ("skills/debrief-repeat/scripts/repeat_intent.py", "skills/first-principles-audit/scripts/repeat_intent.py")
-OLD = OURS[1]
+path, cmd, action, event, timeout = sys.argv[1:6]
+OURS = {"UserPromptSubmit": ("skills/debrief-repeat/scripts/repeat_intent.py",
+                             "skills/first-principles-audit/scripts/repeat_intent.py"),
+        "Stop": ("skills/verify-done/scripts/done_gate.py",)}[event]
+OLD = OURS[-1]
 
 def skip(why):
     print(f"{path}: {why}; hook not changed", file=sys.stderr)
@@ -94,10 +101,10 @@ hooks = data.get("hooks")
 hooks = {} if hooks is None else hooks
 if not isinstance(hooks, dict):
     skip('"hooks" is not an object')
-groups = hooks.get("UserPromptSubmit")
+groups = hooks.get(event)
 groups = [] if groups is None else groups
 if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("hooks", []), list) for g in groups):
-    skip('"hooks.UserPromptSubmit" is not a list of hook groups')
+    skip(f'"hooks.{event}" is not a list of hook groups')
 if action == "migrate" and not any(ours(h) and OLD in str(h.get("command", "")) for g in groups for h in g.get("hooks", [])):
     sys.exit(0)
 kept = []
@@ -106,11 +113,11 @@ for g in groups:
     if rest or not g.get("hooks"):
         kept.append(dict(g, hooks=rest) if "hooks" in g else g)
 if action in ("add", "migrate"):
-    kept.append({"hooks": [{"type": "command", "command": cmd, "timeout": 5}]})
+    kept.append({"hooks": [{"type": "command", "command": cmd, "timeout": int(timeout)}]})
 if kept == groups:
-    print(f"hook {action}: no change to {path}")
+    print(f"hook {action} {event}: no change to {path}")
     sys.exit(0)
-hooks["UserPromptSubmit"] = kept
+hooks[event] = kept
 data["hooks"] = hooks
 if exists:
     shutil.copy2(path, f"{path}.bak-fp-audit-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
@@ -118,19 +125,19 @@ os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
 with open(path, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
     f.write("\n")
-print(f"hook {action}: {path}")
+print(f"hook {action} {event}: {path}")
 PY
 }
 
-case "${1:-}" in
-  --uninstall)
+case " $* " in
+  *" --uninstall "*)
     for h in "${HOMES[@]}"; do
       for t in "${SKILLS[@]/#/$h/skills/}" "$h/agents/fp-auditor.md"; do
         if owned "$t"; then rm "$t"; echo "removed $t"
         elif [[ -L "$t" ]]; then echo "skip: $t links to $(readlink "$t"), not this clone" >&2; fi
       done
     done
-    hook remove; exit 0 ;;
+    hook remove; hook remove Stop; exit 0 ;;
 esac
 
 for h in "${HOMES[@]}"; do
@@ -139,7 +146,8 @@ for h in "${HOMES[@]}"; do
   link "$AGENT_SRC" "$h/agents/fp-auditor.md"
 done
 chmod +x "$REPO"/skills/*/scripts/*.py
-if [[ "${1:-}" == "--hook" ]]; then hook add
+if [[ " $* " == *" --hook "* ]]; then hook add
 else hook migrate
 fi
+if [[ " $* " == *" --evidence-gate "* ]]; then hook add Stop; fi
 echo "done: ${#SKILLS[@]} skills. Verify: python3 \"$REPO/skills/sprawl-gate/scripts/inventory.py\" --query \"audit prompt intent\""

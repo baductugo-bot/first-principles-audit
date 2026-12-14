@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- `verify-done` gets `scripts/done_gate.py`: `mark` fingerprints the git worktree after the last
+  check, and an optional Stop hook (`./install.sh --evidence-gate`) blocks a stop once when files
+  changed after that mark (D2) or when `verify-done` ran and the reply lacks a valid audit block
+  (D3). Ideas adapted from gstack's skill contracts and review fingerprint, rebuilt in standard-library
+  Python with no state file.
+
 ## 1.0.0 — 2026-12-10
 - Eight self-contained skills: `first-principles-audit` (router), `verify-done`, `clarify-intent`,
   `grill-plan`, `debrief-repeat`, `first-principles-coach`, `sprawl-gate` and `audit-75`. Each installs

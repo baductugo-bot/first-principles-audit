@@ -69,7 +69,7 @@ Skill trả lời theo ngôn ngữ bạn đang viết. Các key của khối aud
 Không có telemetry: không phần nào gửi dữ liệu về bạn đi đâu. Nếu bạn bật hook (`./install.sh --hook`),
 hook lưu phần đầu (đã cắt ngắn) của các prompt gần đây trong một file trạng thái dưới `~/.claude/state/fp-audit/`
 trên máy bạn. Khi thấy bạn lặp lại yêu cầu, thông báo của hook trích 160 ký tự đầu của prompt trước, và
-agent gửi thông báo đó tới model cùng với đoạn chat. Đặt `FP_AUDIT_OFF=1` để tắt hook. Hai script dùng
+agent gửi thông báo đó tới model cùng với đoạn chat. Đặt `FP_AUDIT_OFF=1` để tắt hook. Hook Stop tùy chọn `./install.sh --evidence-gate` (`skills/verify-done/scripts/done_gate.py`) chặn agent kết thúc một lần khi file đổi sau lần đánh dấu kiểm tra cuối, hoặc khi `verify-done` đã chạy mà câu trả lời thiếu khối audit hợp lệ; nó không lưu trạng thái và không gửi gì đi. Hai script dùng
 mạng khi chính bạn chạy chúng; [SECURITY.md](SECURITY.md) liệt kê chúng.
 
 ## Đóng góp
