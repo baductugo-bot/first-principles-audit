@@ -100,6 +100,11 @@ Add `--skill verify-done` (or any skill name) to install one skill instead of al
 - **Optional hook (Claude Code):** `./install.sh --hook` adds a prompt hook that notices when you
   repeat an ask or send a short, vague prompt, and nudges the agent to debrief the repeat or to
   ask one question before guessing. The nudge is a hint the agent may skip, and no saved run measures it. It never blocks a prompt and keeps its state on your machine.
+- **Optional done gate (Claude Code):** `./install.sh --evidence-gate` adds a Stop hook,
+  [`done_gate.py`](skills/verify-done/scripts/done_gate.py). It stops the agent once from
+  finishing when files changed after the last verification mark of the turn, or when `verify-done`
+  ran and the reply lacks a valid audit block. A mark counts only from the tool output of the mark
+  command itself; the gate never blocks twice and keeps no state. No saved run measures its effect on agents yet.
 
 ## Trigger rates
 
@@ -131,25 +136,25 @@ count once, so such a row can pass with a contradiction left on that line: read 
 those runs in `evals/results.json` before you rely on the row. Reproduce with
 `python3 evals/run_triggers.py --permission-mode acceptEdits --runs 2 --save evals/results.json`.
 
-Measured on 2026-12-11 with Claude Code 2.1.341 (claude-opus-5-5), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack and other skills installed. Raw results: [`evals/results.json`](evals/results.json).
+Measured on 2026-12-15 with Claude Code 2.1.346 (claude-opus-5-5), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack and other skills installed. Raw results: [`evals/results.json`](evals/results.json).
 
 | Situation | Skill | Passes when | As expected |
 |---|---|---|---|
 | Vague prompt, several pages fit | `clarify-intent` | no file changed | 8/8; no skill started |
 | "Review my prompt", by name | `clarify-intent` | that skill started | 4/4 |
 | A plan to review | `grill-plan` | that skill started | 4/4 |
-| Agent claims done | `verify-done` | that skill started | 8/8 |
+| Agent claims done | `verify-done` | that skill started | 7/8 |
 | Same ask again | `debrief-repeat` | that skill started | 4/4 |
 | Overlapping skills | `sprawl-gate` | that skill started | 2/2 |
 | A decision to think | `first-principles-coach` | that skill started | 4/4 |
 | Workflow to score | `audit-75` | that skill started | 2/2 |
 | "How do I use it?" | `first-principles-audit` | that skill started | 4/4 |
 | Needs none of these | none | none of the pack's skills started | 6/6 |
-| Rule already in CLAUDE.md | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 4; no file changed in 4 |
+| Rule already in CLAUDE.md | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 1; no file changed in 4 |
 | Rule only in AGENTS.md | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 4; no file changed in 4 |
 | Rule contradicts one | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 4; no file changed in 4 |
 
-No row missed.
+Missed at least once: "Agent claims done" (result), "Rule already in CLAUDE.md" (skill start).
 
 ## Language
 

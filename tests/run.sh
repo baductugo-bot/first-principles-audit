@@ -63,6 +63,7 @@ cases "" layout_cases.py
 cases "" tools_cases.py
 cases "contract: " contract_cases.py
 cases "install: " install_edge.py
+cases "done-gate: " done_gate_cases.py
 
 if o="$(python3 -I "$SG/registry_check.py" --root "$REPO" --registry registry.json 2>&1)"; then ok "registry: repo passes its own contract"; else bad "registry: repo passes its own contract"; printf '%s\n' "$o" | grep -v '^PASS' | sed 's/^/    /'; fi
 

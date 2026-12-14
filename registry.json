@@ -604,6 +604,53 @@
       ]
     },
     {
+      "id": "check.done-gate",
+      "path": "skills/verify-done/scripts/done_gate.py",
+      "layer": "check",
+      "purpose": "Optional Stop hook and worktree mark that block a stop once when files changed after the last verification mark, or when verify-done ran and the reply lacks a valid audit block.",
+      "owns": [
+        "stale-evidence-gate",
+        "audit-block-gate"
+      ],
+      "audience": [
+        "claude-runtime",
+        "ci"
+      ],
+      "read_by": [
+        "capability.verify-done",
+        "distribution.installer"
+      ],
+      "verified_by": {
+        "auto": "tests/done_gate_cases.py",
+        "case": "D2 blocks when files changed after the mark"
+      },
+      "status": "active",
+      "mentioned_as": [
+        "done_gate.py"
+      ]
+    },
+    {
+      "id": "check.done-gate-cases",
+      "path": "tests/done_gate_cases.py",
+      "layer": "check",
+      "purpose": "Offline cases for the done gate: the worktree mark and the Stop hook, fed hand-built transcripts and a throwaway git repo.",
+      "owns": [
+        "done-gate-cases"
+      ],
+      "audience": [
+        "ci",
+        "contributor"
+      ],
+      "read_by": [
+        "check.selftest"
+      ],
+      "verified_by": {
+        "auto": "tests/done_gate_cases.py",
+        "case": "bad input fails open: exit 0, no output"
+      },
+      "status": "active"
+    },
+    {
       "id": "check.build",
       "path": "scripts/build.py",
       "layer": "check",
@@ -1199,7 +1246,8 @@
         "check.contract-cases",
         "check.layout",
         "check.install-edge",
-        "check.tools-cases"
+        "check.tools-cases",
+        "check.done-gate-cases"
       ],
       "verified_by": {
         "auto": "tests/contract_cases.py",
@@ -1906,6 +1954,7 @@
     ".github/workflows/test.yml": "^\\s*- run: (.+)$",
     "tests/contract_cases.py": "^\\s*\\(\"([^\"]+)\"",
     "tests/layout_cases.py": "^\\s*\\(\"([^\"]+)\"",
-    "tests/tools_cases.py": "report\\(\"([^\"]+)\""
+    "tests/tools_cases.py": "report\\(\"([^\"]+)\"",
+    "tests/done_gate_cases.py": "report\\(\"([^\"]+)\""
   }
 }

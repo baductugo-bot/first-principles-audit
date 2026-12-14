@@ -121,4 +121,22 @@ report("second --hook changes nothing and makes no new backup", [f for f in os.l
 run(T / "h8", ["--uninstall"])
 s = (c / "settings.json").read_text()
 report("uninstall keeps a user hook that shares a group with ours", "keep-sibling" in s and "repeat_intent" not in s)
+
+c = T / "h9" / ".claude"; c.mkdir(parents=True)
+(c / "settings.json").write_text(json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "keep-stop"}]}]}}))
+run(T / "h9", ["--hook", "--evidence-gate"]); run(T / "h9", ["--evidence-gate"])
+d = json.loads((c / "settings.json").read_text())
+stop = [h["command"] for g in d["hooks"]["Stop"] for h in g["hooks"]]
+report("--evidence-gate twice: one Stop entry, existing Stop hook kept",
+       stop.count("keep-stop") == 1 and sum("done_gate.py" in s for s in stop) == 1)
+report("--hook --evidence-gate adds both hooks", any("repeat_intent" in h["command"] for g in d["hooks"]["UserPromptSubmit"] for h in g["hooks"]))
+gate = pathlib.Path([s for s in stop if "done_gate.py" in s][0].split("\"")[1])
+h = subprocess.run([sys.executable, "-I", str(gate)], input="{}", capture_output=True, text=True)
+report("done-gate hook command points at an installed script that exits 0", gate.is_file() and h.returncode == 0)
+run(T / "h9", ["--uninstall"])
+s = (c / "settings.json").read_text()
+report("uninstall removes the done-gate entry and keeps other Stop hooks", "keep-stop" in s and "done_gate" not in s)
+run(T / "h9", ["--evidence-gate"]); run(T / "h9", ["--evidence-gate", "--uninstall"])
+s = (c / "settings.json").read_text()
+report("--uninstall works in any position", "done_gate" not in s and not (c / "skills" / "verify-done").exists())
 sys.exit(0)
