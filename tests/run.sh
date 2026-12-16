@@ -49,6 +49,19 @@ hookrun 'use the skill orchestration to split this' | grep -q 'NAMED-SKILL: .*or
 hookrun 'use grill-pln before you report' | grep -q 'NAMED-SKILL-UNKNOWN' && ok "hook: typo asks, not guessed" || bad "hook: typo asks, not guessed"
 hookrun 'use grill-plans on this' | grep -q 'NAMED-SKILL-UNKNOWN' && ok "hook: plural is a near-miss, not a match" || bad "hook: plural is a near-miss, not a match"
 out="$(printf '%s' '{"prompt": "use skill grill-plan", "cwd": "/x"}' | FP_AUDIT_STATE=/dev/null/nope python3 -I "$DR/repeat_intent.py")"; [[ "$out" == *'NAMED-SKILL:'* ]] && ok "hook: skill notice survives a broken state dir" || bad "hook: skill notice survives a broken state dir"
+note=$'<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<summary>Agent "Check" finished</summary>\n<result>Run verify-done again; grill-plan still fails</result>\n</task-notification>'
+hookrun "$note" >/dev/null; [[ -z "$(hookrun "${note/a1/b2}")" ]] && ok "hook: task notifications are skipped, not stored" || bad "hook: task notifications are skipped, not stored"
+[[ -z "$(hookrun $'Another Claude session sent a message: <agent-message from="x">use grill-plan again</agent-message>')" ]] && ok "hook: peer session messages are skipped" || bad "hook: peer session messages are skipped"
+tr="$T/transcript.jsonl"; p1='please use grill-plan again on this plan'
+python3 -c 'import json,sys;print(json.dumps({"type":"user","origin":{"kind":"auto-continuation"},"isMeta":True,"message":{"role":"user","content":sys.argv[1]}}))' "$p1" > "$tr"
+trrun() { printf '%s' "{\"prompt\": $(python3 -c 'import json,sys;print(json.dumps(sys.argv[1]))' "$1"), \"cwd\": \"$T/proj2\", \"transcript_path\": \"$2\"}" | python3 -I "$DR/repeat_intent.py"; }
+[[ -z "$(trrun "$p1" "$tr")" ]] && ok "hook: transcript sender other than human is skipped" || bad "hook: transcript sender other than human is skipped"
+python3 -c 'import json,sys;print(json.dumps({"type":"user","origin":{"kind":"human"},"message":{"role":"user","content":sys.argv[1]}}))' "$p1" > "$tr"
+trrun "$p1" "$tr" | grep -q 'NAMED-SKILL' && ok "hook: transcript sender human is checked" || bad "hook: transcript sender human is checked"
+trrun "$p1" "$T/missing.jsonl" | grep -q 'NAMED-SKILL' && ok "hook: missing transcript falls back to checking" || bad "hook: missing transcript falls back to checking"
+{ python3 -c 'import json,sys;print(json.dumps({"type":"user","isMeta":True,"message":{"role":"user","content":sys.argv[1]}}))' "$p1"; python3 -c 'import json;print(json.dumps({"type":"user","origin":{"kind":"human"},"message":{"role":"user","content":"an older owner prompt"}}))'; } > "$tr"
+trrun "$p1" "$tr" | grep -q 'NAMED-SKILL' && ok "hook: an older machine entry with the same text doesn't skip the owner" || bad "hook: an older machine entry with the same text doesn't skip the owner"
+out="$(trrun "$p1" /dev/zero; echo rc=$?)"; [[ "$out" == *'NAMED-SKILL'* && "$out" == *rc=0 ]] && ok "hook: a non-file transcript path is ignored" || bad "hook: a non-file transcript path is ignored"
 big="$(python3 -c "print('use grill-plan skill-thing-x '*2000)")"; s0=$(python3 -c 'import time;print(time.time())'); hookrun "$big" >/dev/null; s1=$(python3 -c 'import time;print(time.time())'); python3 -c "import sys;sys.exit(0 if $s1-$s0<1.5 else 1)" && ok "hook: worst-case prompt stays fast" || bad "hook: worst-case prompt stays fast"
 [[ -z "$(hookrun 'replace our logger with https://github.com/pinojs/pino and keep the CLI flags')" ]] && ok "hook: chosen reading silent" || bad "hook: chosen reading silent"
 [[ -z "$(hookrun 'improve error messages so that src/cli.js exits 2 on bad flags')" ]] && ok "hook: stated outcome silent" || bad "hook: stated outcome silent"

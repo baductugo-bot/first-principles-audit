@@ -15,6 +15,13 @@ Prints a hookSpecificOutput.additionalContext notice only when it detects:
     FP_AUDIT_SKILL_ALIASES or <config>/skill-aliases.json) maps spellings the owner has confirmed.
 Otherwise it prints nothing. It never blocks the prompt and always exits 0.
 
+Only the owner's own prompts are checked. Claude Code also sends its own turns through this hook
+(background-task notifications, messages from other sessions, usage-limit continuations, compaction
+summaries). Those are skipped and never stored: by their opening text, and, for kinds the text list
+does not know, by the sender the transcript records for the newest user entry when its text equals
+the prompt (origin.kind other than "human", isMeta, isCompactSummary). An owner prompt that itself
+starts with one of those openings (a pasted notification) is skipped too.
+
 State: local JSONL per cwd under ~/.claude/state/fp-audit/ (the last KEEP prompts,
 each cut short). The script itself sends nothing over the network, but a REPEAT-INTENT notice
 quotes the start of the earlier prompt, and the agent passes the notice to its model with the
@@ -171,6 +178,52 @@ def named_skills(prompt: str) -> list[str]:
     return notes
 
 
+# Turns Claude Code writes itself, not the owner. Checked by text first, then by the transcript's record.
+MACHINE_START = (
+    "<task-notification>", "<agent-message", "Another Claude session sent a message:",
+    "Your claude.ai usage limit has reset.", "This session is being continued from a previous conversation",
+    "<artifact-content-authored-by-others/>",  # the harness opens a compaction summary with it; nobody types it
+)
+TAIL_BYTES = 512 * 1024
+
+
+def machine_turn(prompt: str, data: dict) -> bool:
+    """True when Claude Code, not the owner, wrote this prompt (same rule as done_gate.current_turn)."""
+    if prompt.lstrip().startswith(MACHINE_START):
+        return True
+    path = data.get("transcript_path")
+    if not isinstance(path, str) or not path:
+        return False
+    try:
+        if not os.path.isfile(path):
+            return False
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - TAIL_BYTES))
+            tail = fh.read(TAIL_BYTES).decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    for raw in reversed(tail):
+        try:
+            rec = json.loads(raw) if '"user"' in raw else None
+        except ValueError:
+            rec = None
+        if not isinstance(rec, dict) or rec.get("type") != "user" or not isinstance(rec.get("message"), dict):
+            continue
+        body = rec["message"].get("content")
+        if isinstance(body, list):
+            if any(isinstance(part, dict) and part.get("type") == "tool_result" for part in body):
+                continue  # a tool result, not a turn
+            body = "\n".join(part.get("text", "") for part in body
+                             if isinstance(part, dict) and part.get("type") == "text")
+        if not isinstance(body, str) or body.strip() != prompt.strip():
+            return False  # the newest turn is a different one: this prompt's entry isn't written yet
+        origin = rec.get("origin") if isinstance(rec.get("origin"), dict) else {}
+        sender = origin.get("kind")
+        return bool(rec.get("isMeta") or rec.get("isCompactSummary")) or sender not in (None, "human")
+    return False  # entry not written yet or not found: check it as the owner's prompt, as before
+
+
 def toks(s: str) -> set[str]:
     return {t.lower() for t in TOKEN.findall(s) if t.lower() not in STOP}
 
@@ -185,6 +238,11 @@ def main() -> int:
     prompt = (data.get("prompt") or "").strip()
     if not prompt or prompt.startswith("/"):
         return 0
+    try:
+        if machine_turn(prompt, data):
+            return 0
+    except Exception:
+        pass
     try:
         skill_notes = named_skills(prompt[:20000])
     except Exception:
