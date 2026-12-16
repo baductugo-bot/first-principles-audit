@@ -46,6 +46,19 @@ VAGUE = re.compile(
     r"chuẩn hơn|tốt hơn|better|nicer|it|nó|cái này|this|đi|giúp|help|please|hãy|cho|mình|tôi|lại)\b[\s,.!?]*)+$",
     re.I,
 )
+# Open reading: a concrete target (URL or path) with an open-ended verb and no stated outcome.
+# "learn from <repo> to enhance our X" can mean adopt it, port ideas, or only compare.
+TARGET = re.compile(r"(https?://\S+|~/\S+|(?:^|\s)\.{0,2}/?[\w.-]+/[\w./-]+)")
+OPEN_GOAL = re.compile(
+    r"\b(learn(?: from)?|enhance|improve|adopt|apply|borrow|integrate|inspired by|based on|use this)\b"
+    r"|tham khảo|học (?:từ|theo)|cải thiện|nâng cấp|áp dụng|dựa (?:theo|trên)",
+    re.I,
+)
+DONE = re.compile(
+    r"\b(so that|until|must|done when|acceptance|expected|replace|keep|port|only|without|instead of)\b"
+    r"|sao cho|phải|thay thế|giữ nguyên|chỉ |thay vì",
+    re.I,
+)
 TOKEN = re.compile(r"[^\W\d_][\w-]{1,}", re.U)
 STOP = set("và của cho các được là có một này đó với trong để từ thì the a an to of in on for and or is it this that please hãy giúp mình tôi bạn".split())
 
@@ -112,6 +125,14 @@ def main() -> int:
             "VAGUE-INTENT: the prompt has no target or success condition. If several files or readings fit, "
             "ask one question that names them before changing anything; if one small target fits, state "
             "the assumption and go ahead. The clarify-intent skill reviews the prompt in depth."
+        )
+    elif TARGET.search(prompt) and OPEN_GOAL.search(prompt) and not DONE.search(prompt):
+        notes.append(
+            "OPEN-READING: the prompt names a target but not the outcome. Before changing anything, name the "
+            "2-3 readings that lead to different work (for example: adopt or switch to it; port chosen ideas "
+            "into ours; only compare and report). If they diverge, ask one question that names them, "
+            "recommended first, and say what each answer changes. If one reading clearly fits, state it in "
+            "the first line and go ahead."
         )
     if notes:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
