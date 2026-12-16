@@ -7,6 +7,12 @@ Prints a hookSpecificOutput.additionalContext notice only when it detects:
     sent in the same cwd within FP_AUDIT_WINDOW_H hours (defaults: SIM and WINDOW below),
     or it contains explicit repeat markers ("lại sai", "vẫn", "again", "still"...)
   - vague: a short prompt made of vague verbs ("làm cho đẹp", "fix it", "tối ưu")
+  - named skill: the prompt names an installed skill (a hyphenated name anywhere; a one-word name next
+    to "skill" or after "/"). The notice lists each with its SKILL.md path and tells the agent to decide
+    from the owner's own words whether it is a call (run it, by reading SKILL.md if the Skill tool
+    refuses) or a mention (pasted, quoted, negated, the subject of the work), and to say so in its first
+    line. A near-miss name is never guessed: the agent asks, and an alias file ({"alias": "skill-name"},
+    FP_AUDIT_SKILL_ALIASES or <config>/skill-aliases.json) maps spellings the owner has confirmed.
 Otherwise it prints nothing. It never blocks the prompt and always exits 0.
 
 State: local JSONL per cwd under ~/.claude/state/fp-audit/ (the last KEEP prompts,
@@ -63,6 +69,108 @@ TOKEN = re.compile(r"[^\W\d_][\w-]{1,}", re.U)
 STOP = set("và của cho các được là có một này đó với trong để từ thì the a an to of in on for and or is it this that please hãy giúp mình tôi bạn".split())
 
 
+# Named skills: the hook finds installed skill names in the prompt; the agent, which reads language far
+# better than a pattern, decides from the owner's own words which names are calls.
+CONFIG = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+ALIASES = Path(os.environ.get("FP_AUDIT_SKILL_ALIASES") or CONFIG / "skill-aliases.json")
+STRIP = re.compile(r"https?://\S+|(?<![\w~.-])[\w~.-]*/[\w.*-]+/\S*")  # URLs and paths are not names
+CALL_V = r"use|using|run|apply|invoke|call|start|with|dùng|xài|sử dụng|chạy|áp dụng|gọi|bằng"
+MAX_NAMES = 25
+
+
+def _skill_dirs() -> dict[str, Path]:
+    found: dict[str, Path] = {}
+    for root in (CONFIG / "skills", Path.cwd() / ".claude" / "skills"):
+        try:
+            for d in root.iterdir():
+                if (d / "SKILL.md").exists() and re.fullmatch(r"[a-z0-9][a-z0-9-]*", d.name):
+                    found.setdefault(d.name, d / "SKILL.md")
+        except OSError:
+            continue
+    return found
+
+
+def _aliases(names) -> dict[str, str]:
+    try:
+        raw = json.loads(ALIASES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k.lower().strip(): v for k, v in raw.items()
+            if isinstance(k, str) and isinstance(v, str) and v in names} if isinstance(raw, dict) else {}
+
+
+def named_skills(prompt: str) -> list[str]:
+    """Return notices listing the installed skills a prompt names, and near-miss names to ask about."""
+    names = _skill_dirs()
+    if not names:
+        return []
+    aliases = _aliases(names)
+    text = STRIP.sub(lambda m: " " * len(m.group(0)), prompt)
+    terms = []
+    for n in sorted(names, key=len, reverse=True):
+        hy = re.escape(n)
+        sp = r"[-_ ]".join(re.escape(x) for x in n.split("-"))
+        if "-" in n:  # a hyphenated name is a name anywhere; a plain word only next to "skill" or after "/"
+            terms.append((re.compile(rf"(?<![\w-]){hy}(?![\w-])", re.I), n, False))
+        terms.append((re.compile(rf"\bskills?\s+/?{sp}(?![\w-])|(?<![\w-])/?{sp}\s+skills?\b"
+                                 rf"|(?<![\w/-])/{hy}(?![\w-])", re.I), n, False))
+    for al, n in sorted(aliases.items(), key=lambda x: -len(x[0])):
+        sp = r"[-_ ]".join(re.escape(x) for x in re.split(r"[-_ ]+", al))
+        terms.append((re.compile(rf"(?<![\w-]){sp}(?![\w-])", re.I), n, True))
+    spans, found = [], {}
+    for rx, n, is_alias in terms:
+        for h in rx.finditer(text):
+            if any(h.start() < e and s < h.end() for s, e in spans):
+                continue
+            spans.append((h.start(), h.end()))
+            g = h.group(0).strip()
+            written = g if is_alias or g.lower().strip("/") != n else ""
+            if n not in found or (found[n] and not written):
+                found[n] = written
+            break
+        if len(found) >= MAX_NAMES:
+            break
+    blanked = text.lower()
+    for s, e in spans:
+        blanked = blanked[:s] + " " * (e - s) + blanked[e:]
+    from difflib import SequenceMatcher
+    near: dict[str, list[str]] = {}
+    for h in re.finditer(r"(?<![\w-])([a-z0-9]+(?:-[a-z0-9]+){1,5})(?![\w-])", blanked):
+        tok = h.group(1)
+        if tok in names or tok in near or len(near) >= 5:
+            continue
+        skill_near = re.search(r"\bskills?\b", blanked[max(0, h.start() - 30):h.end() + 8])
+        called = re.search(rf"\b(?:{CALL_V})\s+(?:the\s+)?$", blanked[max(0, h.start() - 20):h.start()])
+        if not (skill_near or called):
+            continue
+        close = sorted(((SequenceMatcher(None, tok, n).ratio(), n) for n in names
+                        if abs(len(n) - len(tok)) <= 3 or tok.startswith(n)), reverse=True)
+        cands = [n for r, n in close[:3] if r >= 0.7]
+        bar = 0.75 if skill_near or tok.count("-") >= 2 else 0.85
+        if cands and (close[0][0] >= bar or tok.startswith(close[0][1])):
+            near[tok] = cands
+    home = str(Path.home())
+    notes = []
+    if found:
+        listed = ", ".join(f"{n} ({str(names[n]).replace(home, '~', 1)}"
+                           + (f", written \"{w}\")" if w else ")") for n, w in found.items())
+        notes.append(
+            f"NAMED-SKILL: the prompt names these installed skills: {listed}. Decide for each from the owner's "
+            "own words. A call (use, run, apply it, \"can you use X?\", a condition such as \"if sub-agents are "
+            "needed\") means run it: the Skill tool, or Read its SKILL.md if the Skill tool refuses (user-only); "
+            "never swap in your own summary of it. Not a call: a name only inside pasted or quoted text, a "
+            "negated or postponed one (\"not X\", \"don't use X yet\"), or the subject of the work (install, fix, "
+            "rename, compare, explain it). A question about a skill: answer it, then ask whether to run it. "
+            "Your first line names the skills you are running and those you are not.")
+    if near:
+        listed = "; ".join(f"\"{t}\" -> {' or '.join(c)}" for t, c in near.items())
+        notes.append(
+            f"NAMED-SKILL-UNKNOWN: no installed skill has these names: {listed}. Don't guess between close "
+            "names. Ask one question naming the candidates, recommended first, and offer to save the answer as "
+            f"an alias in {str(ALIASES).replace(home, '~', 1)} so it isn't asked again.")
+    return notes
+
+
 def toks(s: str) -> set[str]:
     return {t.lower() for t in TOKEN.findall(s) if t.lower() not in STOP}
 
@@ -75,11 +183,23 @@ def main() -> int:
     except Exception:
         return 0
     prompt = (data.get("prompt") or "").strip()
-    if not prompt or prompt.startswith("/") or len(prompt) > 4000:
+    if not prompt or prompt.startswith("/"):
         return 0
+    try:
+        skill_notes = named_skills(prompt[:20000])
+    except Exception:
+        skill_notes = []
+    if len(prompt) > 4000:
+        return _emit(skill_notes)
+    try:
+        return _repeat_checks(prompt, data, skill_notes)
+    except Exception:
+        return _emit(skill_notes)
+
+
+def _repeat_checks(prompt: str, data: dict, skill_notes: list[str]) -> int:
     cwd = data.get("cwd") or os.getcwd()
     now = time.time()
-
     STATE.mkdir(parents=True, exist_ok=True)
     f = STATE / (hashlib.sha1(cwd.encode()).hexdigest()[:12] + ".jsonl")
     history = []
@@ -134,6 +254,10 @@ def main() -> int:
             "recommended first, and say what each answer changes. If one reading clearly fits, state it in "
             "the first line and go ahead."
         )
+    return _emit(skill_notes + notes)
+
+
+def _emit(notes: list[str]) -> int:
     if notes:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                                                  "additionalContext": "[fp-audit] " + " ".join(notes)}},
