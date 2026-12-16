@@ -50,8 +50,8 @@ VAGUE = re.compile(
 # "learn from <repo> to enhance our X" can mean adopt it, port ideas, or only compare.
 TARGET = re.compile(r"(https?://\S+|~/\S+|(?:^|\s)\.{0,2}/?[\w.-]+/[\w./-]+)")
 OPEN_GOAL = re.compile(
-    r"\b(learn(?: from)?|enhance|improve|adopt|apply|borrow|integrate|inspired by|based on|use this)\b"
-    r"|tham khảo|học (?:từ|theo)|cải thiện|nâng cấp|áp dụng|dựa (?:theo|trên)",
+    r"\b(learn(?: from)?|enhance|improve|borrow|inspired by)\b"
+    r"|tham khảo|học (?:từ|theo)|cải thiện|nâng cấp",
     re.I,
 )
 DONE = re.compile(
