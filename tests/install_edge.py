@@ -133,6 +133,22 @@ report("--hook --evidence-gate adds both hooks", any("repeat_intent" in h["comma
 gate = pathlib.Path([s for s in stop if "done_gate.py" in s][0].split("\"")[1])
 h = subprocess.run([sys.executable, "-I", str(gate)], input="{}", capture_output=True, text=True)
 report("done-gate hook command points at an installed script that exits 0", gate.is_file() and h.returncode == 0)
+# The hook command fails open: with the gate script gone it prints nothing and exits 0, so no stop is blocked.
+cmd = [s for s in stop if "done_gate.py" in s][0]
+h = subprocess.run(["sh", "-c", cmd], input="{}", capture_output=True, text=True)
+report("done-gate hook command exits 0 with no output on an empty hook input", h.returncode == 0 and h.stdout == "")
+gone = cmd.replace(str(gate), str(T / "moved" / "done_gate.py"))
+h = subprocess.run(["sh", "-c", gone], input="{}", capture_output=True, text=True)
+report("done-gate hook command fails open when the gate script is missing", gone != cmd and h.returncode == 0 and h.stdout == "")
+# An entry written by an older install.sh (bare python3 command) is replaced, not duplicated.
+d = json.loads((c / "settings.json").read_text())
+d["hooks"]["Stop"] = [g for g in d["hooks"]["Stop"] if not any("done_gate.py" in h["command"] for h in g["hooks"])]
+d["hooks"]["Stop"].append({"hooks": [{"type": "command", "command": f'python3 "{gate}"', "timeout": 10}]})
+(c / "settings.json").write_text(json.dumps(d))
+run(T / "h9", ["--evidence-gate"])
+stop2 = [h["command"] for g in json.loads((c / "settings.json").read_text())["hooks"]["Stop"] for h in g["hooks"]]
+report("--evidence-gate replaces an older bare-python3 gate entry with the fail-open one",
+       sum("done_gate.py" in s for s in stop2) == 1 and any("|| true" in s for s in stop2) and "keep-stop" in stop2)
 run(T / "h9", ["--uninstall"])
 s = (c / "settings.json").read_text()
 report("uninstall removes the done-gate entry and keeps other Stop hooks", "keep-stop" in s and "done_gate" not in s)
