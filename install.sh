@@ -52,7 +52,8 @@ if [[ -n "${CLAUDE_CONFIG_DIR:-}" && "$(cd "$CLAUDE_CONFIG_DIR" 2>/dev/null && p
 fi
 SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 HOOK_CMD="python3 \"$HOME/.claude/skills/debrief-repeat/scripts/repeat_intent.py\""
-GATE_CMD="python3 \"$HOME/.claude/skills/verify-done/scripts/done_gate.py\""
+# Fails open: if the gate script is moved or deleted, the hook exits 0 and never blocks a stop.
+GATE_CMD="f=\"$HOME/.claude/skills/verify-done/scripts/done_gate.py\"; [ -f \"\$f\" ] && python3 \"\$f\" || true"
 
 owned() { [[ -L "$1" && "$(readlink "$1")" == "$REPO"/* ]]; }
 

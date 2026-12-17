@@ -6,6 +6,9 @@
   changed after that mark (D2) or when `verify-done` ran and the reply lacks a valid audit block
   (D3). Ideas adapted from gstack's skill contracts and review fingerprint, rebuilt in standard-library
   Python with no state file.
+- The Stop hook that `./install.sh --evidence-gate` writes now fails open: if the gate script is
+  moved or deleted, the hook exits 0 instead of blocking every stop. Running `--evidence-gate` again
+  replaces an entry written by the earlier version.
 
 ## 1.0.0 — 2026-12-10
 - Eight self-contained skills: `first-principles-audit` (router), `verify-done`, `clarify-intent`,
