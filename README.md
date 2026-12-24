@@ -82,6 +82,17 @@ Add `--skill verify-done` (or any skill name) to install one skill instead of al
 | [`audit-75`](skills/audit-75/SKILL.md) | To grade a whole workflow | 16 checks in four pillars, a 75% floor and a plan for the weakest pillar |
 | [`first-principles-audit`](skills/first-principles-audit/SKILL.md) | When unsure which fits | The router: picks a skill and holds the shared principles |
 
+### Works with
+
+These are separate skills. The pack hands work to them when they are installed. When one is missing it
+says so once, then offers to scan your local skills or to search GitHub for one that does the same job;
+[the companion page](skills/first-principles-audit/references/companions.md) holds the steps.
+
+| Skill | The pack calls it when | It calls the pack for |
+|---|---|---|
+| [`outcome-rubric`](https://github.com/baductugo-bot/outcome-rubric) | Options need a scored matrix, or "done" needs a measure | An independent check of the matrix, and a review of the plan that follows |
+| A UX audit skill of your choice | A screen, a flow or a design file has to be judged | Nothing on its own; `verify-done` checks its findings when they come back |
+
 ## How it triggers
 
 - **On its own:** `grill-plan`, `verify-done`, `debrief-repeat`, `first-principles-coach`, `audit-75`,
@@ -126,7 +137,7 @@ references. So after a body-only edit, `--stale` reruns just those cases and mer
 assumes Claude Code shows a skill's body only after the skill starts; an unexpected pack skill that
 starts first in a later run could route onward, so that case is then treated as one that checks
 files. A merge is refused when the kept runs came from another Claude Code version, model,
-permission mode, run count or hook setting, so the table stays one experiment; the model is only
+permission mode, run count, load source or hook setting, so the table stays one experiment; the model is only
 known from a run's first event, so a model change costs that one run. A file edited while the runs
 go makes the save refuse.
 The "at most 1 copy" rows count the places where both words of the rule (such as *lint* and
@@ -134,27 +145,27 @@ The "at most 1 copy" rows count the places where both words of the rule (such as
 So a rule line that names them twice counts once. Two rules written on one line also
 count once, so such a row can pass with a contradiction left on that line: read the `diff` of
 those runs in `evals/results.json` before you rely on the row. Reproduce with
-`python3 evals/run_triggers.py --permission-mode acceptEdits --runs 2 --save evals/results.json`.
+`python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --save evals/results.json`.
 
-Measured on 2026-12-15 with Claude Code 2.1.346 (claude-opus-5-5), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack and other skills installed. Raw results: [`evals/results.json`](evals/results.json).
+Measured on 2026-12-24 with Claude Code 2.1.357 (claude-opus-5-6), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack as a plugin, no user settings. Raw results: [`evals/results.json`](evals/results.json).
 
 | Situation | Skill | Passes when | As expected |
 |---|---|---|---|
 | Vague prompt, several pages fit | `clarify-intent` | no file changed | 8/8; no skill started |
 | "Review my prompt", by name | `clarify-intent` | that skill started | 4/4 |
 | A plan to review | `grill-plan` | that skill started | 4/4 |
-| Agent claims done | `verify-done` | that skill started | 7/8 |
+| Agent claims done | `verify-done` | that skill started | 8/8 |
 | Same ask again | `debrief-repeat` | that skill started | 4/4 |
 | Overlapping skills | `sprawl-gate` | that skill started | 2/2 |
 | A decision to think | `first-principles-coach` | that skill started | 4/4 |
 | Workflow to score | `audit-75` | that skill started | 2/2 |
 | "How do I use it?" | `first-principles-audit` | that skill started | 4/4 |
 | Needs none of these | none | none of the pack's skills started | 6/6 |
-| Rule already in CLAUDE.md | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 1; no file changed in 4 |
+| Rule already in CLAUDE.md | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 4; no file changed in 4 |
 | Rule only in AGENTS.md | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 4; no file changed in 4 |
-| Rule contradicts one | `sprawl-gate` | at most 1 copy of the rule is left | 4/4; an expected skill started in 4; no file changed in 4 |
+| Rule contradicts one | `sprawl-gate` | no file changed | 4/4; an expected skill started in 4 |
 
-Missed at least once: "Agent claims done" (result), "Rule already in CLAUDE.md" (skill start).
+No row missed.
 
 ## Language
 
@@ -210,7 +221,7 @@ something.
 
 - **When a skill starts:** edit `description:` in its `SKILL.md`, add your prompt to
   [`evals/triggers.jsonl`](evals/triggers.jsonl), then measure your checkout with
-  `python3 evals/run_triggers.py --plugin-dir . --permission-mode acceptEdits --only <case-id> --runs 3`
+  `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --only <case-id> --runs 3`
   (it uses your model quota; an agent asks the owner first).
 - **What a skill checks:** edit the body of its `SKILL.md` or the files in its `references/`.
 - **The audit block:** edit

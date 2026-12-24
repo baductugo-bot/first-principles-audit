@@ -351,6 +351,110 @@
       "copy_of": "rule.output-contract"
     },
     {
+      "id": "rule.companions",
+      "path": "skills/first-principles-audit/references/companions.md",
+      "layer": "rule",
+      "purpose": "Names the separate skills an audit may need, what is handed over and back, and the steps when one is not installed.",
+      "owns": [
+        "companion-routing",
+        "missing-skill-fallback"
+      ],
+      "audience": [
+        "claude",
+        "agents",
+        "subagents"
+      ],
+      "read_by": [
+        "capability.router",
+        "doc.readme"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "companions: every companion has a row"
+      },
+      "status": "active"
+    },
+    {
+      "id": "copy.companions.grill-plan",
+      "path": "skills/grill-plan/references/companions.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the companion page so the grill-plan skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.grill-plan"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/grill-plan/references/companions.md"
+      },
+      "status": "active",
+      "copy_of": "rule.companions"
+    },
+    {
+      "id": "copy.companions.verify-done",
+      "path": "skills/verify-done/references/companions.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the companion page so the verify-done skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.verify-done"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/verify-done/references/companions.md"
+      },
+      "status": "active",
+      "copy_of": "rule.companions"
+    },
+    {
+      "id": "copy.companions.audit-75",
+      "path": "skills/audit-75/references/companions.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the companion page so the audit-75 skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.audit-75"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/audit-75/references/companions.md"
+      },
+      "status": "active",
+      "copy_of": "rule.companions"
+    },
+    {
+      "id": "copy.companions.first-principles-coach",
+      "path": "skills/first-principles-coach/references/companions.md",
+      "layer": "rule",
+      "purpose": "Generated copy of the companion page so the first-principles-coach skill works when installed alone.",
+      "owns": [],
+      "audience": [
+        "claude",
+        "agents"
+      ],
+      "read_by": [
+        "capability.coach"
+      ],
+      "verified_by": {
+        "auto": "tests/layout_cases.py",
+        "case": "generated current: skills/first-principles-coach/references/companions.md"
+      },
+      "status": "active",
+      "copy_of": "rule.companions"
+    },
+    {
       "id": "rule.checker-brief",
       "path": "skills/verify-done/references/checker-brief.md",
       "layer": "rule",

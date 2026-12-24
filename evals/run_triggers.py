@@ -11,7 +11,7 @@ measures behaviour (ask before guessing) rather than a skill call. A case with "
 passes when the regex "pattern" matches at most "max" times across the folder's text files after
 the run: no second copy of a rule that already exists. A line holding only an import (@AGENTS.md) is a
 pointer and is not counted. A run that times out is a miss;
-a run that ends without a result event is an error (exit 2). The no-edit and at-most cases need
+a run that ends without a result event, or in an API error such as a usage limit, is an error (exit 2). The no-edit and at-most cases need
 --permission-mode acceptEdits or bypassPermissions: in the default mode `claude -p` cannot grant an
 edit unless your own settings already allow it, so the cases could pass without showing anything.
 Without the flag, or with "default", the script exits 2.
@@ -23,13 +23,16 @@ Results depend on the model and on the other skills installed next to this pack.
   python3 evals/run_triggers.py --permission-mode acceptEdits --runs 3 --only en-done-claim,vi-vague-short
   python3 evals/run_triggers.py --permission-mode acceptEdits --plugin-dir .   load this checkout as a plugin
   python3 evals/run_triggers.py --permission-mode acceptEdits --json > results.json
+  --clean loads this checkout as a plugin with --setting-sources project, so your user settings are not
+  read, and stops when the first event still lists your own skills, plugin skills, an MCP server or an
+  output style. That event does not list rule files: read the saved replies before you publish them
   RERUN below: all cases, saved for the README table
   RERUN_STALE below: only the cases the saved file marks stale, merged into it
 
 --save merges the results into its file with two fingerprint groups (see fingerprints) and each run's
 environment, so scripts/build.py can print the README table and a test can tell which cases are stale.
 A case re-run replaces all of its runs. It refuses when the profile's skills are not this checkout
-(unless --plugin-dir . loads it), when the kept runs came from another environment, or when a case
+(unless --clean or --plugin-dir . loads it), when the kept runs came from another environment, or when a case
 would still be stale afterwards.
 """
 from __future__ import annotations
@@ -54,8 +57,8 @@ CASES = Path(__file__).resolve().parent / "triggers.jsonl"
 INPUTS = ("skills", "agents", ".claude-plugin", "evals/run_triggers.py")
 SKIP = {"__pycache__", ".DS_Store"}
 OLD_FORMAT = "saved before the start and body groups were fingerprinted"
-RERUN = "python3 evals/run_triggers.py --permission-mode acceptEdits --runs 2 --save evals/results.json"
-RERUN_STALE = "python3 evals/run_triggers.py --permission-mode acceptEdits --runs 2 --stale --save evals/results.json"
+RERUN = "python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --save evals/results.json"
+RERUN_STALE = "python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --stale --save evals/results.json"
 
 
 def digest(data: str | bytes) -> str:
@@ -166,12 +169,15 @@ def hook_installed() -> bool:
         return False
 
 
-def loaded_from(repo: Path, plugin_dir: str | None) -> tuple[str, list[str]]:
+CLEAN = "plugin-dir, without user settings"
+
+
+def loaded_from(repo: Path, plugin_dir: str | None, clean: bool = False) -> tuple[str, list[str]]:
     """Where `claude -p` gets the pack's skills, and the skills it would not load from this checkout:
     the profile it reads is CLAUDE_CONFIG_DIR when set, else ~/.claude; --plugin-dir must be this checkout."""
     names = sorted(pack_names(repo))
     if plugin_dir:
-        return "plugin-dir", [] if Path(plugin_dir).resolve() == repo.resolve() else names
+        return CLEAN if clean else "plugin-dir", [] if Path(plugin_dir).resolve() == repo.resolve() else names
     home = profile_home()
     elsewhere = [n for n in names if (home / "skills" / n).resolve() != (repo / "skills" / n).resolve()]
     return "profile links to this checkout", elsewhere
@@ -185,19 +191,25 @@ class CliError(Exception):
 
 
 def invoked(prompt: str, plugin_dir: str | None, timeout: int, max_turns: int = 6, cwd: str | None = None,
-            permission_mode: str | None = None) -> dict:
+            permission_mode: str | None = None, clean: bool = False) -> dict:
     cmd = ["claude", "-p", prompt, "--output-format", "stream-json", "--verbose",
            "--allowedTools", "Skill", "--max-turns", str(max_turns), "--no-session-persistence"]
     if permission_mode:
         cmd += ["--permission-mode", permission_mode]
     if plugin_dir:
         cmd += ["--plugin-dir", plugin_dir]
+    if clean:
+        cmd += ["--setting-sources", "project"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return {"got": [TIMEOUT], "raw": [], "model": None, "turns": None, "stop": "timeout", "reply": ""}
     if not finished(r.stdout):
         raise CliError(f"claude exited {r.returncode} without a result event: {(r.stderr or r.stdout).strip()[:200]}")
+    if api_error(r.stdout):
+        raise CliError(f"a run ended in an error: {api_error(r.stdout)[:200]}; nothing saved")
+    if clean and foreign(r.stdout):
+        raise CliError(f"--clean still loaded more than this pack: {', '.join(foreign(r.stdout)[:5])}; nothing saved")
     return {"got": skill_calls(r.stdout), "raw": raw_skill_calls(r.stdout), **outcome(r.stdout, cwd)}
 
 
@@ -227,6 +239,18 @@ def snapshot(folder: Path) -> dict[str, tuple]:
 
 
 IMPORT = re.compile(r"(?m)^[ \t]*(?:[-*][ \t]+)?@[\w./-]+\.md[ \t]*$")
+
+
+OWN = (".claude", ".claude/.cc-writes")
+
+
+def without_own(before: dict[str, tuple], after: dict[str, tuple]) -> dict[str, tuple]:
+    """after without the empty .claude/.cc-writes folder Claude Code (seen in 2.1.357) makes for itself in the
+    working folder. Anything else under .claude, or a .claude the fixture already had, still counts."""
+    made = {k for k in after if k.split("/")[0] == ".claude"}
+    if made == set(OWN) and all(after[k][0] == "dir" and k not in before for k in OWN):
+        return {k: v for k, v in after.items() if k not in OWN}
+    return after
 
 
 def matches(snap: dict[str, tuple], pattern: str) -> int:
@@ -332,6 +356,31 @@ def raw_skill_calls(stream: str) -> list[str]:
             if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "Skill"]
 
 
+def api_error(stream: str) -> str:
+    """The message of a run that ended in an error (not logged in, usage limit, crash), else "". Claude Code
+    reports an API error as subtype "success" with is_error true; reaching --max-turns is a normal end."""
+    result = next((e for e in reversed(events(stream)) if e.get("type") == "result"), {})
+    if result.get("subtype") == "error_max_turns" or not (result.get("is_error") or result.get("subtype") != "success"):
+        return ""
+    return str(result.get("result") or result.get("subtype") or "unknown error")
+
+
+def foreign(stream: str) -> list[str]:
+    """What the init event lists besides this pack and Claude Code's own skills: a --clean run must have none."""
+    init = next((e for e in events(stream) if e.get("type") == "system" and e.get("subtype") == "init"), None)
+    if init is None or "skills" not in init or "output_style" not in init:
+        return ["no list of what was loaded"]
+    home = profile_home()
+    mine = {p.stem for d in ("skills", "commands") if (home / d).is_dir() for p in (home / d).iterdir()}
+    out = [f"skill {s}" for s in init["skills"] if s in mine or (":" in s and not s.startswith(PREFIXES[1]))]
+    out += [f"MCP server {m.get('name') if isinstance(m, dict) else m}" for m in init.get("mcp_servers") or []]
+    if init["output_style"] != "default":
+        out.append(f"output style {init['output_style']}")
+    if not any(s.startswith(PREFIXES[1]) for s in init["skills"]):
+        out.append("this pack missing")
+    return out
+
+
 def outcome(stream: str, cwd: str | None) -> dict:
     """The model from the init event, and the turn count, how the run stopped and the start of the last
     reply from the result event, masked by redact.py so saved results stay shareable."""
@@ -371,6 +420,8 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--only", default="", help="comma-separated case ids")
     ap.add_argument("--plugin-dir")
+    ap.add_argument("--clean", action="store_true",
+                    help="load this checkout as a plugin, without your user settings")
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--max-turns", type=int, default=6)
     ap.add_argument("--json", action="store_true")
@@ -379,6 +430,9 @@ def main() -> int:
     ap.add_argument("--permission-mode", choices=["acceptEdits", "bypassPermissions"],
                     help="passed to claude; required for no-edit and at-most cases")
     args = ap.parse_args()
+    if args.clean and args.plugin_dir:
+        print("triggers: --clean already loads this checkout; drop --plugin-dir", file=sys.stderr)
+        return 2
     if args.save and not os.environ.get(PRIVATE_ENV, "").strip():
         print(f"triggers: --save publishes agent replies; set {PRIVATE_ENV} to the comma-separated words that must "
               "never be published (an organisation or client name) so they are masked, then run again", file=sys.stderr)
@@ -434,8 +488,8 @@ def main() -> int:
     if escaping:
         print(f"triggers: file paths must be relative and stay in the fixture: {', '.join(escaping)}", file=sys.stderr)
         return 2
-    plugin_dir = str(Path(args.plugin_dir).resolve()) if args.plugin_dir else None
-    source, elsewhere = loaded_from(Path(__file__).resolve().parent.parent, plugin_dir)
+    plugin_dir = str(repo) if args.clean else str(Path(args.plugin_dir).resolve()) if args.plugin_dir else None
+    source, elsewhere = loaded_from(repo, plugin_dir, args.clean)
     if args.save and elsewhere:
         print(f"triggers: --save fingerprints this checkout, but the profile's copy of {', '.join(elsewhere)} is not "
               "this checkout; pass --plugin-dir . or link the profile to it with ./install.sh", file=sys.stderr)
@@ -446,7 +500,7 @@ def main() -> int:
     except (OSError, subprocess.TimeoutExpired):
         version = "unknown"
     env = {"claude": version, "permission_mode": args.permission_mode, "loaded_from": source, "runs": args.runs,
-           "max_turns": args.max_turns, "hook_installed": hook_installed()}
+           "max_turns": args.max_turns, "hook_installed": False if args.clean else hook_installed()}
     rerun_ids = {c["id"] for c in cases}
     kept = [r for r in saved.get("results", []) if r["id"] not in rerun_ids and r["id"] in {c["id"] for c in every_case}]
     before_runs = fingerprints(repo, every_case)
@@ -470,13 +524,14 @@ def main() -> int:
             folder = fixture(c.get("files") or {})
             try:
                 before = snapshot(folder)
-                seen = invoked(c["prompt"], plugin_dir, args.timeout, args.max_turns, str(folder), args.permission_mode)
+                seen = invoked(c["prompt"], plugin_dir, args.timeout, args.max_turns, str(folder), args.permission_mode,
+                               args.clean)
                 got = seen["got"]
                 if args.save and kept and seen["stop"] != "timeout" and seen["model"] not in kept_models:
                     print(f"triggers: this run used model {seen['model']}, the kept runs {', '.join(sorted(map(str, kept_models)))}; "
                           f"stopped after one run, nothing saved. Rerun every case: `{RERUN}`", file=sys.stderr)
                     return 2
-                after = snapshot(folder)
+                after = without_own(before, snapshot(folder))
             except CliError as e:
                 print(f"triggers: {e}", file=sys.stderr)
                 return 2

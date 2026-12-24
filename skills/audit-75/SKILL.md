@@ -33,4 +33,5 @@ check ids, and put the total in the Goal or Next line.
 
 ## Not for
 
-A single change or claim. For that, use `verify-done`.
+A single change or claim. For that, use `verify-done`. Scoring options against each other is the job of
+`outcome-rubric`; if it is not installed, follow `references/companions.md`.

@@ -29,6 +29,17 @@ pack. If a skill is not installed, say so once and give the install line:
 `npx skills add baductugo-bot/first-principles-audit -g -a <agent>` (for example `-a claude-code`);
 in Gemini CLI, `gemini extensions install https://github.com/baductugo-bot/first-principles-audit`.
 
+## Work outside this pack
+
+| Signal | Skill |
+|---|---|
+| Options have to be compared and scored, or "done" has to be defined and measured for a project | `outcome-rubric` |
+| A screen, a flow or a design file needs a UX audit | `ux-audit` |
+
+These are separate installs. `references/companions.md` says what to hand over, what comes back, and
+what to do when one is missing: look for an installed skill with the same job, then offer the user a
+scan of their local skills or a GitHub search for an alternative. Never install one without their yes.
+
 ## Operating principles
 
 1. **End goal first.** Restate the end goal in one plain sentence. Drop any finding that does not

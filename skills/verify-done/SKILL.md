@@ -81,6 +81,9 @@ reply that ends in a question, and fails open. The rules are at the top of the s
 
 - The same fix failed twice: call `debrief-repeat`.
 - The work needs a full score rather than a ship/no-ship verdict: call `audit-75`.
+- The claim can't be judged because the project never defined "done": offer `outcome-rubric`.
+- The claim itself is about UX quality ("easy to use", "UX reviewed"), not only that a screen works: offer
+  `ux-audit`. If either skill is not installed, follow `references/companions.md`.
 
 ## Output
 

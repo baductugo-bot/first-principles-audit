@@ -25,11 +25,14 @@ duplicates, overlaps, budget overruns and a merge plan. Ends with the audit bloc
    file, another skill), never copy its text into a second file; two copies drift apart. Name
    the file and line, then offer one home: import it (`@AGENTS.md` in CLAUDE.md for Claude Code)
    or move the rule. If nobody can answer, edit nothing and report where the rule lives.
-3. **Answer the six gate questions** in `references/governance.md` §3. A "no" means extend or
+3. **Does it contradict a rule that is already there?** Edit nothing. Quote the old rule with its
+   file and line, and ask which one stays. A request to add a rule is not a yes to replace or
+   delete another one. If nobody can answer, report the conflict and stop.
+4. **Answer the six gate questions** in `references/governance.md` §3. A "no" means extend or
    merge, not create.
-4. **For existing sprawl**, run the inventory without a query and follow the refactor procedure
+5. **For existing sprawl**, run the inventory without a query and follow the refactor procedure
    in `references/governance.md`.
-5. **In a repo with a `registry.json`**, register the new file and run the registry check:
+6. **In a repo with a `registry.json`**, register the new file and run the registry check:
 
    ```
    python3 scripts/registry_check.py --root <repo>

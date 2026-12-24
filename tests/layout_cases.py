@@ -47,6 +47,31 @@ def rates_current():
     return not stale
 
 
+COMPANION_RULES = (  # short pieces that an inverted or removed rule breaks; the sentences live only in the page
+    "only when the need", "only once per need", "never gives its final", "don't call it again",
+    "by job, not by", "skills this session lists", "**Scan this machine.**", "**Search GitHub for an",
+    "**Go on without it.**", "Never put project names", "Never install, enable or", "without the user's yes",
+    "companion never blocks an",
+)
+
+
+def companions_ok(root=REPO):
+    """Every companion has its own row and a way out when it is missing, and every skill that names one ships the
+    page and points to it, so a single-skill install never hands off into nothing."""
+    page = (root / "skills/first-principles-audit/references/companions.md").read_text(encoding="utf-8")
+    rows, _, missing = page.partition("## When the skill is missing")
+    if not all(f"| `{c}`" in rows and f"`{c}`" in missing for c in build.COMPANIONS):
+        return False
+    if not all(w in " ".join(page.split()) for w in COMPANION_RULES):
+        return False
+    for md in sorted(root.glob("skills/*/SKILL.md")):
+        text = md.read_text(encoding="utf-8")
+        if any(f"`{c}`" in text for c in build.COMPANIONS) and not (
+                "references/companions.md" in text and (md.parent / "references/companions.md").is_file()):
+            return False
+    return True
+
+
 def unchanged_counts_shown():
     """Each at-most row of the README table carries the count of its saved runs that left every file as it was."""
     runs = json.loads(RESULTS.read_bytes())["results"]
@@ -268,6 +293,11 @@ CASES = [
     ("generated current: skills/debrief-repeat/references/output-contract.md", current("skills/debrief-repeat/references/output-contract.md")),
     ("generated current: skills/sprawl-gate/references/output-contract.md", current("skills/sprawl-gate/references/output-contract.md")),
     ("generated current: skills/audit-75/references/output-contract.md", current("skills/audit-75/references/output-contract.md")),
+    ("generated current: skills/grill-plan/references/companions.md", current("skills/grill-plan/references/companions.md")),
+    ("generated current: skills/verify-done/references/companions.md", current("skills/verify-done/references/companions.md")),
+    ("generated current: skills/audit-75/references/companions.md", current("skills/audit-75/references/companions.md")),
+    ("generated current: skills/first-principles-coach/references/companions.md", current("skills/first-principles-coach/references/companions.md")),
+    ("companions: every companion has a row, a missing-skill path and a user's yes", companions_ok()),
     ("generated current: skills/verify-done/scripts/_report.py", current("skills/verify-done/scripts/_report.py")),
     ("generated current: docs/index.html", current("docs/index.html")),
     ("generated current: .claude-plugin/marketplace.json", current(".claude-plugin/marketplace.json")),

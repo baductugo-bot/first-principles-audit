@@ -14,7 +14,8 @@ Layout rules, checked in both modes:
   L2 the description is 1..1024 characters
   L3 the body has an "**Input:**" line, an "**Output:**" line and a "## Output" section
   L4 no link or path leaves the skill folder ("../")
-  L5 every skill named in backticks under "## Hand-offs" or in the router exists
+  L5 every skill named in backticks under "## Hand-offs" or in the router exists, or is a companion
+     that references/companions.md covers
   L6 docs/index.html has a section id for every skill and loads no remote script, style or image
   L7 no file in a skill names an install location (~/.claude/skills/<name>/...); paths are relative
      to the skill folder, because npx skills installs into many places
@@ -34,10 +35,15 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO_URL = "https://github.com/baductugo-bot/first-principles-audit"
 ROUTER = "first-principles-audit"
 NOT_SKILLS = {"fp-auditor", "repeat-intent"}
+COMPANIONS = {"outcome-rubric", "ux-audit"}  # separate installs; references/companions.md covers a missing one
 SHARED = {
     "skills/first-principles-audit/references/output-contract.md": [
         f"skills/{s}/references/output-contract.md"
         for s in ("clarify-intent", "grill-plan", "verify-done", "debrief-repeat", "sprawl-gate", "audit-75")
+    ],
+    "skills/first-principles-audit/references/companions.md": [
+        f"skills/{s}/references/companions.md"
+        for s in ("grill-plan", "verify-done", "audit-75", "first-principles-coach")
     ],
     "skills/sprawl-gate/scripts/_report.py": ["skills/verify-done/scripts/_report.py"],
 }
@@ -119,7 +125,7 @@ def lint(items: list[dict], root: Path = ROOT) -> list[str]:
         else:
             scope = ""
         for ref in re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", scope):
-            if ref not in names and ref not in NOT_SKILLS:
+            if ref not in names | NOT_SKILLS | COMPANIONS:
                 errs.append(f"L5 {tag}: names skill '{ref}', which does not exist")
     page = root / "docs/index.html"
     html = page.read_text(encoding="utf-8") if page.exists() else ""
@@ -264,8 +270,10 @@ def measured_line(results: list, s: dict) -> str:
     runs, mode = each("runs", "runs"), each("permission_mode", "permission_mode")
     when = f"on {dates[0]}" if len(dates) == 1 else f"on {', '.join(dates)} (a row measured earlier than {dates[-1]} shows its date)"
     model = f" ({', '.join(models)})" if models else ""
+    alone = each("loaded_from", "loaded_from") == [run_triggers.CLEAN]
+    beside = "with this pack as a plugin, no user settings" if alone else "with this pack and other skills installed"
     return (f"Measured {when} with {' and '.join(map(version, claude))}{model}, {'/'.join(runs)} fresh `claude -p` runs per case, "
-            f"`--permission-mode {'/'.join(mode)}`, with this pack and other skills installed. "
+            f"`--permission-mode {'/'.join(mode)}`, {beside}. "
             f"Raw results: [`{RESULTS}`]({RESULTS}).")
 
 

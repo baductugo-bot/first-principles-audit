@@ -45,6 +45,8 @@ For the top 1–3 holes, write the patch as a concrete step the plan can absorb.
 
 - The goal itself is unclear: call `clarify-intent`.
 - P8 fails because the plan adds a rule, skill or agent: call `sprawl-gate`.
+- The plan rests on a choice between options that nobody scored: call `outcome-rubric`. If it is not
+  installed, follow `references/companions.md`.
 - After execution, call `verify-done` on the result.
 
 ## Output

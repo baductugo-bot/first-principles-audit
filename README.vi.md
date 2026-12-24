@@ -43,6 +43,13 @@ Agent Skills. **Không dành cho:** chat thuần, không có file hay lệnh nà
 | `audit-75` | Muốn chấm điểm cả một quy trình | 16 tiêu chí, 4 trụ, sàn 75% và kế hoạch cho trụ yếu nhất |
 | `first-principles-audit` | Chưa biết dùng skill nào | Router: chọn skill và giữ các nguyên tắc chung |
 
+### Phối hợp với skill khác
+
+Bộ này chuyển việc cho hai skill cài riêng: [`outcome-rubric`](https://github.com/baductugo-bot/outcome-rubric) khi cần chấm điểm các
+phương án, và một skill audit UX khi cần đánh giá màn hình. Nếu thiếu, agent báo một lần rồi đề nghị quét skill trên
+máy bạn hoặc tìm repo tương đương trên GitHub. Agent không tự cài gì khi bạn chưa đồng ý. Các bước nằm ở
+[trang companion](skills/first-principles-audit/references/companions.md).
+
 ## Khi nào skill tự chạy
 
 - **Tự chạy:** `grill-plan`, `verify-done`, `debrief-repeat`, `first-principles-coach`, `audit-75`,

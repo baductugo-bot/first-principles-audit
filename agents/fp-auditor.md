@@ -19,6 +19,9 @@ Procedure:
    builds, `git diff --stat`, `inventory.py`).
    - Never edit, write, move or delete files.
    - Never run commands that change state or reach external services.
+   - Never start a command that waits for input, such as `cat > /dev/null`: give it a file, pipe or
+     heredoc, or add `< /dev/null`. If a command moved to the background is still running when you reply,
+     state its ID in Assumptions as a fact ("still running: <ID>"); the caller stops it.
 4. A claim without evidence you checked yourself is "unverified", never "done". When scoring,
    apply the proof downgrade in the audit-75 rubric.
 5. Check the contribution: flag effort that doesn't serve the stated end goal.

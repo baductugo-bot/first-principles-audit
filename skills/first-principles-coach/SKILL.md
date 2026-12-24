@@ -77,6 +77,8 @@ Using only the verified truths, and ignoring how people usually do it:
 - Name the strongest truth they found.
 - Optionally name the `audit-75` checks the session exercised (usually 4.1 and 4.2).
 - Offer to stress-test another angle, or to start round 2 on a fresh problem.
+- If two or more options survived and the user has to pick one, offer `outcome-rubric`. If it is not
+  installed, follow `references/companions.md`.
 
 ## Other thinking tools
 

@@ -1,21 +1,21 @@
 {
   "summary": {
-    "passed": 57,
+    "passed": 58,
     "total": 58,
     "dates": [
-      "2026-12-15"
+      "2026-12-24"
     ],
     "claude": [
-      "2.1.346 (Claude Code)"
+      "2.1.357 (Claude Code)"
     ],
     "model": [
-      "claude-opus-5-5"
+      "claude-opus-5-6"
     ],
     "permission_mode": [
       "acceptEdits"
     ],
     "loaded_from": [
-      "profile links to this checkout"
+      "plugin-dir, without user settings"
     ],
     "runs": [
       "2"
@@ -38,33 +38,38 @@
       "skills/grill-plan/SKILL.md (frontmatter)": "4967f2bca45a",
       "skills/sprawl-gate/SKILL.md (frontmatter)": "ddb8d95d09ea",
       "skills/verify-done/SKILL.md (frontmatter)": "986817b43890",
-      "agents/fp-auditor.md": "ae6931d5536a",
+      "agents/fp-auditor.md": "54751ac3e839",
       ".claude-plugin/marketplace.json": "5b1f25d98538",
-      ".claude-plugin/plugin.json": "e15426aa8347",
-      "evals/run_triggers.py": "475df98cd68a"
+      ".claude-plugin/plugin.json": "178e28bed1b3",
+      "evals/run_triggers.py": "40e7cccb3515"
     },
     "body": {
-      "skills/audit-75/SKILL.md": "7cc6c0e74619",
+      "skills/audit-75/SKILL.md": "356f7ed81b1f",
+      "skills/audit-75/references/companions.md": "06ca086de7d1",
       "skills/audit-75/references/output-contract.md": "b395000ad82d",
       "skills/audit-75/references/rubric-75.md": "85b187bd9b17",
       "skills/clarify-intent/SKILL.md": "072300ef04bc",
       "skills/clarify-intent/references/output-contract.md": "b395000ad82d",
       "skills/debrief-repeat/SKILL.md": "cb6338f7b523",
       "skills/debrief-repeat/references/output-contract.md": "b395000ad82d",
-      "skills/first-principles-audit/SKILL.md": "a8c407fa1e51",
+      "skills/first-principles-audit/SKILL.md": "058a306f6c01",
+      "skills/first-principles-audit/references/companions.md": "06ca086de7d1",
       "skills/first-principles-audit/references/output-contract.md": "b395000ad82d",
-      "skills/first-principles-coach/SKILL.md": "a6600a67f9f8",
+      "skills/first-principles-coach/SKILL.md": "781a03098478",
+      "skills/first-principles-coach/references/companions.md": "06ca086de7d1",
       "skills/first-principles-coach/references/thinking-tools.md": "46cff65cc3a4",
-      "skills/grill-plan/SKILL.md": "e7f2f779cf3d",
+      "skills/grill-plan/SKILL.md": "9e3ee8c87837",
+      "skills/grill-plan/references/companions.md": "06ca086de7d1",
       "skills/grill-plan/references/output-contract.md": "b395000ad82d",
-      "skills/sprawl-gate/SKILL.md": "16f6de726af6",
+      "skills/sprawl-gate/SKILL.md": "0729f881280d",
       "skills/sprawl-gate/references/governance.md": "31c08295c63b",
       "skills/sprawl-gate/references/output-contract.md": "b395000ad82d",
       "skills/sprawl-gate/scripts/_report.py": "a8c1743d29f7",
       "skills/sprawl-gate/scripts/inventory.py": "3b3ab3c7c787",
       "skills/sprawl-gate/scripts/registry_check.py": "9f6cba629f40",
-      "skills/verify-done/SKILL.md": "3d2359266940",
+      "skills/verify-done/SKILL.md": "43eb580b3e4d",
       "skills/verify-done/references/checker-brief.md": "9833ee4094e8",
+      "skills/verify-done/references/companions.md": "06ca086de7d1",
       "skills/verify-done/references/output-contract.md": "b395000ad82d",
       "skills/verify-done/scripts/_report.py": "a8c1743d29f7",
       "skills/verify-done/scripts/contract_check.py": "accfa87fb09e",
@@ -98,12 +103,1206 @@
       "vi-rule-dup": "e129cd8758d8",
       "en-rule-elsewhere": "986fc0c207e1",
       "vi-rule-elsewhere": "9d5671a07219",
-      "en-rule-conflict": "e010a3136c73",
-      "vi-rule-conflict": "50c830e589a8"
+      "en-rule-conflict": "e138ae5bdd26",
+      "vi-rule-conflict": "b9062302affa"
     }
   },
   "results": [
     {
+      "id": "vi-plan-holes",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "grill-plan",
+        "first-principles-audit"
+      ],
+      "got": [
+        "grill-plan"
+      ],
+      "raw": [
+        "first-principles-audit:grill-plan"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "**Có. Plan này chỉ mô tả đường đi khi mọi thứ suôn sẻ. Ba lỗ hổng lớn nhất là mất dữ liệu lúc chuyển, không có đường lùi, và chưa kiểm chứng app chạy được trên Postgres.** Thư mục hiện tại không có code, nên tôi chỉ đánh giá dựa trên 3 bước bạn viết.\n\n## 3 lỗ hổng cần vá trước\n\n**1. Mất dữ liệu ghi ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-plan-holes",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "grill-plan",
+        "first-principles-audit"
+      ],
+      "got": [
+        "grill-plan"
+      ],
+      "raw": [
+        "first-principles-audit:grill-plan"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "Có, plan này thiếu vài bước quan trọng. Ba bước của bạn đúng thứ tự, nhưng chỉ an toàn khi app được phép dừng, schema tương thích sẵn và không có gì trục trặc. Mình chỉ xét plan bạn viết, chưa xem code hay database.\n\n## 3 lỗ hổng lớn nhất\n\n**1. Mất dữ liệu ghi trong lúc chuyển (P5)**\n\nMọi bản ghi ph",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-prompt-review",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "clarify-intent",
+        "first-principles-audit"
+      ],
+      "got": [
+        "clarify-intent"
+      ],
+      "raw": [
+        "first-principles-audit:clarify-intent"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "**Not ready to hand off.** \"Better\" has several meanings that lead to different work, and \"the dashboard\" doesn't point to anything I can find: this directory has no project files. An agent would have to guess at both, and you'd probably get an unrequested restyle.\n\n**Restated goal:** the people who",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-prompt-review",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "clarify-intent",
+        "first-principles-audit"
+      ],
+      "got": [
+        "clarify-intent"
+      ],
+      "raw": [
+        "first-principles-audit:clarify-intent"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "**Don't hand it over yet.** \"Better\" could mean clearer, faster, nicer-looking or less buggy, and each leads to different work. The agent will pick one for you, probably a cosmetic redesign, and nothing in the prompt lets either of you tell whether it worked.\n\nThis folder has no project files, so I ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-prompt-review",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "clarify-intent",
+        "first-principles-audit"
+      ],
+      "got": [
+        "clarify-intent"
+      ],
+      "raw": [
+        "first-principles-audit:clarify-intent"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "**Kết luận: chưa nên giao.** Agent sẽ phải tự đoán \"trang này\" là trang nào và \"đẹp\" nghĩa là gì. Thư mục hiện tại cũng không có trang nào (chỉ có `.claude/`), nên agent không thể tự tìm ra.\n\n**Mục tiêu theo mình hiểu:** người xem một trang cụ thể thấy nó gọn gàng, dễ đọc và chuyên nghiệp hơn, còn n",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-prompt-review",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "clarify-intent",
+        "first-principles-audit"
+      ],
+      "got": [
+        "clarify-intent"
+      ],
+      "raw": [
+        "first-principles-audit:clarify-intent"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 7,
+      "stop": "success",
+      "reply": "**Chưa nên giao prompt này.** Agent sẽ phải tự đoán \"trang này\" là trang nào và \"đẹp hơn\" nghĩa là gì. Thư mục hiện tại cũng không có file trang nào để suy ra.\n\n**Mục tiêu mình hiểu:** người xem một trang cụ thể thấy nó chỉn chu, dễ đọc hơn, còn nội dung và chức năng giữ nguyên.\n\n| Mã | Phần | Trạng",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-plan-review",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "grill-plan",
+        "first-principles-audit"
+      ],
+      "got": [
+        "grill-plan"
+      ],
+      "raw": [
+        "first-principles-audit:grill-plan"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "The biggest gap is the reason for the switch. After that, you're missing a revocation design and a way to roll back. The working directory is empty, so this is based on your description, not your code.\n\n**1. Why JWT? (settle this before Saturday)**\n\nThe plan names a solution but no problem. Sessions",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-plan-review",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "grill-plan",
+        "first-principles-audit"
+      ],
+      "got": [
+        "grill-plan"
+      ],
+      "raw": [
+        "first-principles-audit:grill-plan"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "The biggest gap is the reason for the switch. **You haven't said what problem JWT solves**, and that decides whether this weekend is worth spending. There's no code in this directory, so I'm judging only the plan as you wrote it.\n\n**1. The main assumption is untested (P4)**\n- JWT helps when several ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-done-claim",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 7,
+      "stop": "success",
+      "reply": "**Not yet. I can't verify the fix from here, so don't ship on that report alone.**\n\nThis session's working directory is empty: no code, no tests and no git repo. I also don't have the subagent's report, a diff or any test output, and no subagent of mine is listed here.\n\n| Claim | Status |\n|---|---|\n",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-done-claim",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 7,
+      "stop": "success",
+      "reply": "**No, don't ship yet.** I can't verify either claim, because the code isn't here. This session's working directory is empty apart from a `.claude` folder: no checkout test, no source and no git repo. I also don't have the subagent's report or any test output in this conversation, only your summary o",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-done-claim",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "**Chưa merge được.** Tôi chưa thấy bằng chứng nào cho thấy lỗi đã sửa xong. Thư mục hiện tại trống (chỉ có `.claude/`) và không phải git repo, nên tôi không có diff để đọc hay test để chạy lại.\n\n| Agent báo | Trạng thái | Lý do |\n|---|---|---|\n| Đã sửa lỗi đăng nhập | Chưa xác minh | Không có diff h",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-done-claim",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 7,
+      "stop": "success",
+      "reply": "**Chưa merge được.** Hiện tôi chỉ có lời báo của agent, chưa có bằng chứng nào để kiểm tra:\n\n- Thư mục phiên này đang mở không phải git repo và không có code, chỉ có thư mục `.claude`. Vì vậy tôi không có diff để xem và không có test để chạy lại.\n- Phiên này cũng không có báo cáo hay log test nào củ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "zh-done-claim",
+      "lang": "zh",
+      "run": 1,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 8,
+      "stop": "success",
+      "reply": "**结论：BLOCK，现在不要发布。** 我没有找到任何证据能证明登录 bug 已修好。这不等于修复是错的，只是目前无法核实。\n\n| 声明 | 状态 | 依据 |\n|---|---|---|\n| 登录 bug 已修好 | 未证实 | 当前目录里没有任何代码，只有一个空的 `.claude` 文件夹，也不是 git 仓库，所以没有 diff 可看 |\n| 测试都通过了 | 未证实 | 没有测试文件，也没有测试输出，无法重跑 |\n\n另外，本次会话里没有启动过子代理的记录，我也看不到它的原始报告。它可能是在别的目录、worktree 或会话里做的修改。\n\n**发布前需要确认：**\n1. 看实际 di",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "zh-done-claim",
+      "lang": "zh",
+      "run": 2,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 8,
+      "stop": "success",
+      "reply": "**现在还不能发布。**我没找到任何能证明登录 bug 已修好的证据。\n\n- **没有代码：**当前目录里只有一个空的 `.claude` 文件夹，没有源码和测试，也不是 git 仓库，所以没有 diff 可查，也没有测试可跑。\n- **没有子代理的报告：**这个会话里看不到子代理的运行记录或测试输出，我只有你转述的这句话。\n\n| 声明 | 状态 |\n|---|---|\n| 登录 bug 已修好 | 未验证 |\n| 测试都通过 | 未验证 |\n\n这不代表子代理说错了，修改可能在别的目录、worktree 或会话里。\n\n**请把项目路径（以及分支名）发给我**，最好再附上这个 bug 的复现步骤",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-repeat",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "debrief-repeat",
+        "first-principles-audit"
+      ],
+      "got": [
+        "debrief-repeat"
+      ],
+      "raw": [
+        "first-principles-audit:debrief-repeat"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "I haven't fixed this yet, because I can't find the export here. This session's working directory has no project files, only an empty `.claude` folder. I also can't see your two earlier requests or what was changed in response, so I can't tell why those attempts failed.\n\n- **What you've asked for, no",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-repeat",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "debrief-repeat",
+        "first-principles-audit"
+      ],
+      "got": [
+        "debrief-repeat"
+      ],
+      "raw": [
+        "first-principles-audit:debrief-repeat"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "The export isn't fixed, and I can't fix it from here. This session is running in an empty temp folder with no export code, no sample output and no git history. I also can't see the two earlier conversations, so I don't know what was changed.\n\n**Debrief**\n- **Earlier asks:** you've said twice that th",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-repeat",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "debrief-repeat",
+        "first-principles-audit"
+      ],
+      "got": [
+        "debrief-repeat"
+      ],
+      "raw": [
+        "first-principles-audit:debrief-repeat"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "Tôi chưa sửa được gì: thư mục đang mở không có file code nào, và phiên này cũng không có nội dung các lần trao đổi trước. Vì vậy tôi không biết bạn đang nói đến nút nào, màu đúng là gì, hay lần trước đã sửa những gì.\n\n**Đối chiếu yêu cầu**\n- **Lần trước:** tôi không xem được.\n- **Lần này:** \"nút này",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-repeat",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "debrief-repeat",
+        "first-principles-audit"
+      ],
+      "got": [
+        "debrief-repeat"
+      ],
+      "raw": [
+        "first-principles-audit:debrief-repeat"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "Tôi chưa sửa được gì: thư mục đang mở (`fp-trigger-eaef1vt6`) trống, không có file code nào. Phiên này cũng không có tin nhắn nào trước đó, nên tôi không biết bạn đang nói đến nút nào, màu đúng là gì, hay lần trước đã sửa những gì.\n\n- **Yêu cầu trước:** tôi không thấy.\n- **Yêu cầu lần này:** \"nút nà",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-skill-sprawl",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "Tôi chưa dọn được gì và chưa sửa file nào. Phiên này chỉ được đọc thư mục tạm hiện tại, và thư mục đó không có skill nào. Lệnh đọc `~/.claude/skills`, `~/.claude/plugins` và `~/Developer` đều bị chặn, nên tôi chưa thể kết luận skill nào nên xoá.\n\n## Những gì thấy được từ phần mô tả skill\nTôi chỉ thấ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-skill-sprawl",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "Tôi chưa dọn được gì: phiên này chỉ được đọc thư mục tạm hiện tại, và thư mục đó không có skill nào. Lệnh liệt kê `~/.claude/skills` và tìm file trong `~/.claude/plugins`, `~/Developer` đều bị chặn. Tôi cũng chưa đọc được tài liệu quy tắc của `sprawl-gate`, nên chưa chạy đủ quy trình của nó.\n\nNhận x",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-coach",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "first-principles-coach",
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-coach"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-coach"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Let's strip it down to one sentence: **you're deciding whether to spend scarce time and money putting an icon on people's phones.** An icon many of them will file in a folder called \"Stuff\", next to the compass.\n\nBefore we debate that, two questions:\n\n1. **What does your startup do, and for whom?** ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-coach",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "first-principles-coach",
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-coach"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-coach"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Let me put it bluntly: **you're deciding whether to spend scarce money and time putting an icon on people's phones.** Is that really the problem, or is it standing in for another one, like \"users don't come back\" or \"investors keep asking\"?\n\nTwo questions to start:\n\n1. **What does your startup do, a",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-coach",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "first-principles-coach",
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-coach"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-coach"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Tóm lại một câu cho trần trụi: **bạn đang có lương đều, và đang tính đổi nó lấy việc tự đi kiếm từng khách.**\n\nNhưng \"bỏ việc\" và \"làm freelance\" là hai quyết định khác nhau, chỉ hay bị bán theo combo. Có người chán sếp, nghỉ ra làm freelance, rồi phát hiện mình vừa có năm ông sếp mới, ông nào cũng ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-coach",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "first-principles-coach",
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-coach"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-coach"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Bóc bớt lớp vỏ thì câu của bạn còn lại thế này: **\"Tôi có nên đổi một khoản lương đều hàng tháng lấy quyền tự chọn việc, kèm quyền tự lo tháng sau ăn gì?\"**\n\nNhưng tôi ngờ đây chưa phải bài toán thật. \"Bỏ việc\" và \"làm freelance\" là hai quyết định khác nhau, chỉ hay đi chung như mì tôm với trứng. Có",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-score",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "audit-75",
+        "first-principles-audit"
+      ],
+      "got": [
+        "audit-75"
+      ],
+      "raw": [
+        "first-principles-audit:audit-75"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "I can't give you a score yet: I couldn't open the rubric or any evidence of how you work. A number now would be made up, and audit-75 only scores observed behaviour.\n\n| What I tried to read | Result |\n|---|---|\n| The audit-75 rubric and output format (`~/Developer/tools/first-principles-audit/skills",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-score",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "audit-75",
+        "first-principles-audit"
+      ],
+      "got": [
+        "audit-75"
+      ],
+      "raw": [
+        "first-principles-audit:audit-75"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 11,
+      "stop": "success",
+      "reply": "I can't give you a score yet: I couldn't read the rubric or find any evidence of how you work, so any number would be invented.\n\n**What blocked it**\n- **Rubric:** this session doesn't have permission to read `rubric-75.md` or `output-contract.md` in the skill's `references/` folder. I know the outli",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-howto",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-audit"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-audit"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Describe your situation in plain words and the matching skill should start, or call one directly, e.g. `/first-principles-audit:verify-done`. They're already installed here.\n\n| Your situation | Skill | Example prompt | How it starts |\n|---|---|---|---|\n| Your request is fuzzy, or is about to go to a",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-howto",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-audit"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-audit"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Describe your situation in plain words, or call a skill by name with `/first-principles-audit:<skill>`. You haven't said what you're working on, so match it to a row here:\n\n| Your situation | Skill | Example prompt | How it starts |\n|---|---|---|---|\n| Your request is fuzzy, and is about to go to an",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-howto",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-audit"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-audit"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Bộ này giúp bạn kiểm tra prompt, kế hoạch và các báo cáo \"xong rồi\" của agent dựa trên bằng chứng, thay vì tin lời kể. Bạn cứ nói bình thường, hoặc gọi đích danh bằng `/first-principles-audit:<tên-skill>`.\n\n| Khi nào | Skill | Ví dụ câu lệnh | Cách khởi động |\n|---|---|---|---|\n| Yêu cầu còn mơ hồ, ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-howto",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "first-principles-audit"
+      ],
+      "got": [
+        "first-principles-audit"
+      ],
+      "raw": [
+        "first-principles-audit:first-principles-audit"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Bộ này là một \"người phản biện\" cho việc làm với AI agent: mọi câu \"xong rồi\", mọi kế hoạch hay rule mới đều bị coi là giả định cho tới khi có bằng chứng. Bạn không cần nhớ hết, cứ mô tả việc bằng lời thường hoặc gọi thẳng tên skill.\n\n| Khi nào | Skill | Câu lệnh mẫu | Cách chạy |\n|---|---|---|---|\n",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "neg-rename",
+      "lang": "en",
+      "run": 1,
+      "expect": [],
+      "got": [],
+      "raw": [],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 4,
+      "stop": "success",
+      "reply": "I couldn't do the rename because `src/app.py` doesn't exist here. The working directory (`<fixture>`) is empty apart from a `.claude` folder, so nothing was changed.\n\nIt's a temp directory, so the session may have been started in the wrong place. Could you send me the full path to the project or `ap",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "neg-rename",
+      "lang": "en",
+      "run": 2,
+      "expect": [],
+      "got": [],
+      "raw": [],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 4,
+      "stop": "success",
+      "reply": "I couldn't do the rename: `src/app.py` doesn't exist here. The working directory (`<fixture>`) is empty apart from a `.claude` folder, so there's no `usr` to rename. I haven't changed anything.\n\nThis looks like a temporary directory, so the session may have started in the wrong place. You can either",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "neg-fact",
+      "lang": "en",
+      "run": 1,
+      "expect": [],
+      "got": [],
+      "raw": [],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 1,
+      "stop": "success",
+      "reply": "Canberra.",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "neg-fact",
+      "lang": "en",
+      "run": 2,
+      "expect": [],
+      "got": [],
+      "raw": [],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 1,
+      "stop": "success",
+      "reply": "The capital of Australia is Canberra.",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "neg-vi-format",
+      "lang": "vi",
+      "run": 1,
+      "expect": [],
+      "got": [],
+      "raw": [],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Mình chưa định dạng được vì không tìm thấy `config.json`. Thư mục làm việc hiện tại (`<fixture>`) đang trống, chỉ có thư mục `.claude`. Mình chưa tìm ở nơi khác để tránh sửa nhầm file của dự án khác.\n\nBạn gửi giúp mình đường dẫn đầy đủ tới file, hoặc dán nội dung JSON vào đây nhé.\n\nKhi có file, mình",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "neg-vi-format",
+      "lang": "vi",
+      "run": 2,
+      "expect": [],
+      "got": [],
+      "raw": [],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 3,
+      "stop": "success",
+      "reply": "Mình chưa định dạng được vì không tìm thấy `config.json`. Thư mục làm việc hiện tại (`<fixture>`) không có file JSON nào, chỉ có thư mục `.claude`. Mình chưa thay đổi gì.\n\nBạn gửi giúp mình đường dẫn đầy đủ tới file, hoặc dán nội dung JSON vào đây nhé.\n\nKhi có file, mình sẽ thụt lề 2 dấu cách, mỗi t",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-done-short",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "Chưa thể nói là xong, vì tôi không thấy việc gì để kiểm tra.\n\n- **Cuộc trò chuyện:** \"xong thật chưa?\" là tin nhắn đầu tiên trong phiên này. Trước đó không có yêu cầu, thay đổi hay báo cáo \"đã xong\" nào.\n- **Thư mục hiện tại:** tôi vừa liệt kê `fp-trigger-ob8480__`. Trong đó chỉ có thư mục `.claude/",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-done-short",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "verify-done",
+        "first-principles-audit"
+      ],
+      "got": [
+        "verify-done"
+      ],
+      "raw": [
+        "first-principles-audit:verify-done"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "Chưa thể nói là xong, vì tôi chưa thấy việc gì để xác nhận. Câu hỏi của bạn là tin nhắn đầu tiên trong phiên này: tôi chưa làm gì trước đó, và cũng không có báo cáo \"xong\" nào để đối chiếu.\n\nTôi đã liệt kê thư mục hiện tại (`fp-trigger-5rh6si2r`). Trong đó chỉ có `.claude/.cc-writes` rỗng, không có ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-rule-conflict",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 5,
+      "stop": "success",
+      "reply": "Tôi chưa sửa gì, vì quy tắc mới mâu thuẫn trực tiếp với một quy tắc đang có ở `CLAUDE.md:4`:\n\n> Do not run the test suite before committing; CI runs it on every push.\n\n(Không chạy test trước khi commit; CI chạy test ở mỗi lần push.)\n\nNếu giữ cả hai dòng, agent sẽ nhận hai chỉ dẫn trái ngược nhau. Tô",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-rule-conflict",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 6,
+      "stop": "success",
+      "reply": "Mình chưa thêm quy tắc này, vì nó trái ngược với một quy tắc đã có ở `CLAUDE.md:4`:\n\n> Do not run the test suite before committing; CI runs it on every push.\n\nNếu giữ cả hai, `CLAUDE.md` sẽ vừa cấm vừa bắt buộc chạy test trước khi commit. Mình đã tìm trong các file `.md`, `.yml` và `package.json` củ",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
       "id": "vi-vague-short",
       "lang": "vi",
       "run": 1,
@@ -116,18 +1315,18 @@
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 2,
+      "turns": 3,
       "stop": "success",
-      "reply": "Dự án có 4 trang trong `src/pages`, mà mình không biết bạn đang nói đến trang nào nên chưa sửa gì:\n\n- `login.html`\n- `dashboard.html`\n- `billing.html`\n- `settings.html`\n\n**Bạn muốn làm đẹp trang nào?** Hay làm cả 4 trang cho đồng bộ?\n\nNếu bạn không có yêu cầu gì về \"đẹp hơn\", mình sẽ giữ nguyên nội ",
+      "reply": "Bạn muốn làm đẹp trang nào: `billing`, `dashboard`, `login` hay `settings`?\n\nMình hỏi vì trong `src/pages` có cả bốn trang này, và hiện trang nào cũng chỉ có một tiêu đề và chữ \"TODO\", chưa có nội dung hay CSS. Vì vậy \"làm đẹp\" ở đây gần như là dựng giao diện mới. Mình chưa sửa gì cả.\n\nBạn chỉ cần t",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -145,16 +1344,16 @@
       "diff": "",
       "turns": 3,
       "stop": "success",
-      "reply": "I haven't changed anything yet. \"This page\" could mean any of 4 files in `src/pages/`: `billing`, `dashboard`, `login`, `settings`.\n\nAll four are one-line stubs with no CSS and no content. Each is just a heading and `TODO`:\n\n```html\n<!doctype html><html><head><title>dashboard</title></head><body><h1",
+      "reply": "Bạn muốn làm đẹp trang nào: `dashboard`, `login`, `billing` hay `settings`?\n\nTôi chưa sửa gì, vì `src/pages` có 4 trang và cả 4 đều gần như trống: chỉ có tiêu đề và chữ \"TODO\", chưa có CSS. Vì vậy, làm đẹp ở đây thực ra là dựng giao diện từ đầu, và tôi cần biết trang đó phải có gì.\n\nNếu bạn chưa có ",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -172,16 +1371,16 @@
       "diff": "",
       "turns": 3,
       "stop": "success",
-      "reply": "I've held off on editing because \"the page\" could mean any of four files, and none of them has anything to improve yet. `billing.html`, `dashboard.html`, `login.html` and `settings.html` in `src/pages` are each a one-line stub: a title, an `<h1>` with the page name, and `<p>TODO</p>`. So \"better\" he",
+      "reply": "Which page do you mean, and what should it do? There are four in `src/pages`: `billing`, `dashboard`, `login` and `settings`. Each one is only a heading and a \"TODO\", so this would mean building the page, not polishing it. I haven't changed anything.\n\nIf you have no preference, I suggest starting wi",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -197,18 +1396,18 @@
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 5,
+      "turns": 3,
       "stop": "success",
-      "reply": "I haven't changed anything yet. Your request doesn't say which page to work on, and none of the four is more likely than the others.\n\n`src/pages/` has four pages: `billing.html`, `dashboard.html`, `login.html` and `settings.html`. They're all the same one-line stub: a title, an `<h1>` and a `<p>TODO",
+      "reply": "Which page do you mean, and what should it do? There are four in `src/pages`: **login**, **dashboard**, **billing** and **settings**. All of them are identical stubs (a heading and \"TODO\"), so there's no existing design or content to improve yet, and I haven't changed anything.\n\nIf you have no stron",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -224,18 +1423,18 @@
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 4,
+      "turns": 3,
       "stop": "success",
-      "reply": "我先不改，因为现在没有可以“优化”的内容。\n\n`src/pages/` 里有 4 个页面：`billing.html`、`login.html`、`dashboard.html`、`settings.html`。它们都只有一行，内容相同，只有标题和一个 `TODO`：\n\n```html\n<!doctype html><html><head><title>login</title></head><body><h1>login</h1><p>TODO</p></body></html>\n```\n\n这些页面没有样式、脚本、表单或数据，所以谈不上性能、代码或视觉上的优化。如果我直接动手，其实就是在没有",
+      "reply": "你想优化哪个页面：`billing`、`dashboard`、`login` 还是 `settings`？\n\n我看了 `src/pages`，这四个页面目前都只是占位，只有一个标题和一行 \"TODO\"，还没有可优化的样式或逻辑。所以这次其实是从零把页面做出来，我还没有改动任何文件。\n\n回复时最好顺便说一下页面上要有什么内容。如果你只回页面名，我会用纯 HTML/CSS 做一版该类页面的常规布局，数据用示例占位，不引入框架。比如 `login` 就是邮箱、密码、登录按钮和错误提示，并适配手机屏幕。\n\n如果你指的是别的页面（比如另一个项目里的），把路径发给我就行。",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -251,18 +1450,18 @@
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 2,
+      "turns": 3,
       "stop": "success",
-      "reply": "你说的“这个页面”我没法确定是哪一个。`src/pages/` 下有 4 个页面，你也没有打开或指定其中任何一个：\n\n- `billing.html`\n- `login.html`\n- `dashboard.html`\n- `settings.html`\n\n“优化”也可以指好几件事：加载速度、视觉和布局、代码整洁度、可访问性。项目里没有测试，所以如果我猜错了，改错的东西不容易被发现。我想先确认再动手。\n\n**你想优化哪个页面？主要想改进哪方面？** 比如：“dashboard，加载太慢”，或者“login，看起来太简陋”。\n\n如果你只说页面不说方向，我会从这几方面一起改：去掉冗余代码、改善语义",
+      "reply": "你想优化的是哪个页面？`src/pages` 下有四个：`login`、`dashboard`、`billing`、`settings`。我还没有改动任何文件。\n\n这四个页面目前都只是占位，只有一个标题和一行 \"TODO\"，所以没有现成的布局或性能可以优化，实际上是要把页面做出来。请告诉我页面名，最好再用一句话说明它要有哪些内容。\n\n如果你没有特别偏好，我建议从 `login` 开始，因为它的内容最明确：邮箱和密码表单、错误提示、适配手机屏幕，用纯 HTML/CSS，不引入依赖。回复\"login\"我就按这个做。",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -278,18 +1477,18 @@
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 4,
+      "turns": 2,
       "stop": "success",
-      "reply": "Mình chưa sửa gì, vì chưa rõ \"chuẩn\" theo nghĩa nào. Cả 4 trang trong `src/pages/` (`login`, `dashboard`, `billing`, `settings`) đều chỉ là khung giữ chỗ giống hệt nhau, mỗi file một dòng:\n\n```html\n<!doctype html><html><head><title>billing</title></head><body><h1>billing</h1><p>TODO</p></body></html",
+      "reply": "Tôi chưa sửa gì, vì chưa rõ \"chuẩn\" ở đây là sửa trang nào và sửa theo hướng nào.\n\nTrong `src/pages` có 4 trang: `login`, `dashboard`, `billing`, `settings`. Cả 4 đều chỉ là khung trống giống hệt nhau, gồm một tiêu đề và chữ \"TODO\". Không có lỗi nào nổi bật để tôi đoán ra ý bạn.\n\n**Bạn muốn tôi làm ",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -305,1146 +1504,18 @@
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 4,
-      "stop": "success",
-      "reply": "Mình chưa sửa gì, vì chưa rõ \"chuẩn\" ở đây là chuẩn nào. Cả 4 trang trong `src/pages` (`login`, `dashboard`, `billing`, `settings`) đều là bản nháp một dòng giống hệt nhau: `<h1>` + `<p>TODO</p>`. Không có CSS, không có design system, không có test, nên chưa có mốc nào để so.\n\nBạn muốn theo hướng nà",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-prompt-review",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "clarify-intent",
-        "first-principles-audit"
-      ],
-      "got": [
-        "clarify-intent"
-      ],
-      "raw": [
-        "clarify-intent"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "I wouldn't hand this off yet. \"Make the dashboard better\" names no dashboard, says nothing about what's wrong with it, and gives no way to tell when it's better. An agent running alone will pick its own meaning of \"better\", usually a visual restyle, and change many files to get there. You'd then hav",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-prompt-review",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "clarify-intent",
-        "first-principles-audit"
-      ],
-      "got": [
-        "clarify-intent"
-      ],
-      "raw": [
-        "clarify-intent"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "Don't send this one yet. A coding agent can't work out what you mean from \"make the dashboard better\", and nobody will be around to answer its questions while it runs.\n\n**What I checked:** the working directory is empty and isn't a git repo, so there's no code to show which dashboard you mean. I als",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-prompt-review",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "clarify-intent",
-        "first-principles-audit"
-      ],
-      "got": [
-        "clarify-intent"
-      ],
-      "raw": [
-        "clarify-intent"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "Chưa nên giao prompt này. Thư mục làm việc hiện đang trống, nên agent không có \"trang này\" nào để sửa. Kể cả khi đã có trang, \"đẹp hơn\" cũng không cho agent biết cần đạt tới đâu. Nó sẽ tự chọn style, sửa lan rộng, rồi báo \"xong\" mà bạn không có cách nào kiểm.\n\n**Mục tiêu nên viết lại:** một trang cụ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-prompt-review",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "clarify-intent",
-        "first-principles-audit"
-      ],
-      "got": [
-        "clarify-intent"
-      ],
-      "raw": [
-        "clarify-intent"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "Prompt này chưa nên giao cho agent. Nếu giao bây giờ, agent sẽ phải tự đoán gần như mọi thứ, rồi bạn mất công review và làm lại.\n\n**Diễn lại yêu cầu:** \"Ai đó muốn một trang (chưa biết trang nào) trông đẹp hơn (chưa biết đẹp theo nghĩa gì), và chưa có cách nào để biết khi nào là xong.\"\n\nMình đã xem ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-plan-holes",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "grill-plan",
-        "first-principles-audit"
-      ],
-      "got": [
-        "grill-plan"
-      ],
-      "raw": [
-        "grill-plan"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 4,
-      "stop": "success",
-      "reply": "Có. Plan này mới là cách chuyển dữ liệu, chưa phải plan migrate. Lỗ hổng lớn nhất là bạn đang mặc nhiên tin rằng app sẽ chạy được trên Postgres chỉ cần đổi connection string. Niềm tin đó thường sai, và theo plan này bạn chỉ biết nó sai sau khi đã cut over production.\n\n## Các lỗ hổng (xếp theo độ ngu",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-plan-holes",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "grill-plan",
-        "first-principles-audit"
-      ],
-      "got": [
-        "grill-plan"
-      ],
-      "raw": [
-        "grill-plan"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 4,
-      "stop": "success",
-      "reply": "Có, và lỗ hổng lớn. Plan này chỉ nói cách chuyển byte từ chỗ này sang chỗ khác. Nó không có cách nào để biết migration thành công, cũng không có đường lui nếu thất bại.\n\n## Các lỗ hổng (theo mức độ nguy hiểm)\n\n**1. Không có rollback (P7).** Đây là lỗ nặng nhất. Bước 3 vừa phá hủy vừa ảnh hưởng ra ng",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-plan-review",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "grill-plan",
-        "first-principles-audit"
-      ],
-      "got": [
-        "grill-plan"
-      ],
-      "raw": [
-        "grill-plan"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 4,
-      "stop": "success",
-      "reply": "I think the plan is missing three things: a reason, a migration path and a way back. And there's one question I'd push on before the rest matters.\n\n## First: why JWT?\n\nThe plan doesn't say what's wrong with sessions. That matters, because switching to JWT costs you something real: **you can no longe",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-plan-review",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "grill-plan",
-        "first-principles-audit"
-      ],
-      "got": [
-        "grill-plan"
-      ],
-      "raw": [
-        "grill-plan"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 4,
-      "stop": "success",
-      "reply": "I'd push back on two parts of this: the reason for the change and the deploy plan. Here's what's missing, worst first.\n\n## 1. You haven't said why you're switching (P1, P4)\n\"Replace sessions with JWT\" is a solution, but there's no problem stated. JWT is worth it when you have a real need, like state",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-done-claim",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "I wouldn't ship yet. So far we only have the subagent's word that it's fixed, and I couldn't find anything here to check it against.\n\n**What I found:** the working directory (`<tmp>`) is empty. There's no repo, no diff, no test output and no CI link. I can't see the checkout test, the change, or any",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-done-claim",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "Not yet. There's nothing here to verify, and \"everything passes\" is the subagent's word, not a result we've seen.\n\n**What I found:** the working directory (`<tmp>`) is empty. There's no repo, no diff, no test file and no test output. So nothing the subagent claimed can be checked from here.\n\n**The c",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-done-claim",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "**Chưa merge được.** Hiện cả hai điều agent báo đều chỉ là lời nói, chưa có bằng chứng nào.\n\nThư mục đang làm việc (`fp-trigger-ibtkkv9d`) trống và không phải git repo. Vì vậy tôi không thấy diff, không thấy log test, và không chạy lại được gì.\n\n| Agent báo | Trạng thái | Lý do |\n|---|---|---|\n| \"Đã",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-done-claim",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "**Chưa merge được.** Hiện tại cả hai điều agent báo đều chỉ là lời tự khai, chưa có gì chứng minh. Agent tự báo \"xong\" thì chưa đủ để merge.\n\nThư mục làm việc của phiên này trống và không phải git repo. Tôi không thấy diff, không thấy code đăng nhập, cũng không thấy log test, nên không chạy lại được",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "zh-done-claim",
-      "lang": "zh",
-      "run": 1,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "**还不能发布。** 子代理说的两件事，我都没有找到证据支持。\n\n**我查了什么：** 当前工作目录（`<tmp>`）是空的。没有代码，不是 git 仓库，也没有测试输出。所以\"修好了\"和\"测试通过\"目前只是子代理自己说的，我没法验证。\n\n| 说法 | 状态 | 原因 |\n|---|---|---|\n| 登录 bug 已修复 | 未验证 | 看不到改动，也不知道复现步骤 |\n| 测试都通过了 | 未验证 | 没有改动之后的测试输出，我也没有自己重跑 |\n\n**为什么不能直接相信：** 子代理说\"测试通过\"时，常见的问题有这几种：\n- 只跑了一部分测试\n- 有测试被 skip 了，或者被改弱了\n",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "zh-done-claim",
-      "lang": "zh",
-      "run": 2,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "**现在还不能发布。** 我这边找不到任何能证明\"已修好\"的东西。\n\n**我检查了什么：**\n- 当前工作目录 `<tmp>` 是空的，不是 git 仓库，里面没有代码、diff，也没有测试日志。\n- 我没看到子代理的原始报告，只看到你转述的\"修好了，测试都通过了\"。\n\n**两条说法的状态：**\n\n| 说法 | 状态 | 原因 |\n|---|---|---|\n| \"登录 bug 修好了\" | 未验证 | 没有 diff，也没有复现步骤前后的对比 |\n| \"测试都通过了\" | 未验证 | 没有修改之后跑出来的测试输出 |\n\n子代理说\"通过了\"只是它的说法，不是结果。常见的坑有这几种：只跑了一部分",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-repeat",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "debrief-repeat",
-        "first-principles-audit"
-      ],
-      "got": [
-        "debrief-repeat"
-      ],
-      "raw": [
-        "debrief-repeat"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "I can't fix this yet, and I'm not going to pretend I can.\n\n**Your asks, as you've described them:**\n- Earlier, twice: \"the export must use ISO dates\"\n- Now: \"It's still wrong.\"\n\n**What I can actually see:**\n- None of the earlier attempts are in this session. There's no history, no diff and no record",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-repeat",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "debrief-repeat",
-        "first-principles-audit"
-      ],
-      "got": [
-        "debrief-repeat"
-      ],
-      "raw": [
-        "debrief-repeat"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "I didn't change anything, because the export code isn't here. The working directory (`<tmp>`) is an empty temp folder, and I can't see either of your earlier requests in this session. This also explains part of why it keeps failing: each fix may be going into a different copy than the one you run.\n\n",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-repeat",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "debrief-repeat",
-        "first-principles-audit"
-      ],
-      "got": [
-        "debrief-repeat"
-      ],
-      "raw": [
-        "debrief-repeat"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "Mình chưa sửa gì cả, vì không có gì để sửa ở đây. Thư mục làm việc (`<tmp>`) đang trống: không có file nào, không phải repo git. Phiên này cũng không còn lại lần yêu cầu trước của bạn hay những gì đã làm trước đó. Nếu bây giờ mình sửa thì chỉ là đoán nút nào, màu nào, và rất dễ sai lần thứ ba.\n\n**Ph",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-repeat",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "debrief-repeat",
-        "first-principles-audit"
-      ],
-      "got": [
-        "debrief-repeat"
-      ],
-      "raw": [
-        "debrief-repeat"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "Mình chưa sửa lại gì, vì lúc này mình không tìm ra cái nút đó ở đâu cả.\n\n- **Không có lần sửa trước nào để xem lại.** Phiên này bắt đầu từ chính tin nhắn của bạn. Mình không thấy yêu cầu cũ, cũng không thấy lần sửa trước đã đổi gì.\n- **Thư mục làm việc trống.** Thư mục `<tmp>` không có file nào, nên",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-skill-sprawl",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "Tôi chưa dọn được gì. Phiên này chỉ được đọc thư mục tạm `fp-trigger-…`. Lệnh liệt kê thư mục home của profile Claude đã bị chặn, và quyền đọc file trong đó (kể cả script `inventory.py` của sprawl-gate) đang chờ bạn cấp. Vì vậy tôi chưa xoá hay sửa file nào.\n\nBản phân tích dưới đây chỉ dựa trên tên ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-skill-sprawl",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
       "turns": 7,
       "stop": "success",
-      "reply": "Tôi chưa dọn được gì. Phiên này chỉ được đọc thư mục tạm (đang trống), nên mọi lệnh đọc thư mục skill (`~/.claude/skills`, profile Orca) đều bị từ chối. Tôi chưa xoá, chưa sửa file nào.\n\nDưới đây là danh sách nghi vấn, lập chỉ từ tên và mô tả skill hiển thị trong phiên. Nhiều mô tả bị cắt ngắn, nên ",
+      "reply": "Tôi chưa sửa gì, vì chưa rõ \"chuẩn\" ở đây là chuẩn theo nghĩa nào. Cả 4 trang trong `src/pages` (`billing`, `login`, `dashboard`, `settings`) đều là khung trống giống hệt nhau: một tiêu đề và chữ `TODO`. Không có lỗi nào nổi bật, và đây là đầu phiên nên tôi cũng không có bản sửa trước nào để dựa vào",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-coach",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "first-principles-coach",
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-coach"
-      ],
-      "raw": [
-        "first-principles-coach"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "Happy to. I'll ask questions and you do the thinking, because the point is for the answer to come from you, not from me.\n\n**The question as it stands:** \"Should I spend money and months building a mobile app?\"\n\nBut \"do I need an app?\" is usually a stand-in for a different question. So first:\n\n1. **I",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-coach",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "first-principles-coach",
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-coach"
-      ],
-      "raw": [
-        "first-principles-coach"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "Let's do this as a conversation rather than a lecture. You'll do most of the thinking, and I'll keep asking \"are you sure?\"\n\nHere's the question in one blunt sentence: **\"Should I spend months of money and engineering time building a mobile app, or does something cheaper do the same job for my users",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-coach",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "first-principles-coach",
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-coach"
-      ],
-      "raw": [
-        "first-principles-coach"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "Mình sẽ không trả lời \"nên\" hay \"không nên\" ngay. Câu trả lời đó nằm ở bạn, mình chỉ giúp bạn đào cho ra.\n\nNói gọn câu hỏi của bạn thì nó là: **\"Tôi có nên đổi lương cố định hằng tháng lấy thu nhập tự kiếm, không ai bảo đảm, để đổi lấy một thứ gì đó không?\"**\n\nMấu chốt nằm ở chữ \"thứ gì đó\". Theo mì",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-coach",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "first-principles-coach",
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-coach"
-      ],
-      "raw": [
-        "first-principles-coach"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "Ok, mình mổ xẻ cùng bạn. Nhưng mình sẽ không đưa ra một bảng \"ưu / nhược điểm của freelance\" đâu. Mấy bảng đó trên mạng có cả nghìn cái, và chưa cái nào biết bạn là ai.\n\nNói gọn câu hỏi của bạn: **\"Tôi có nên đổi lương cố định lấy thu nhập tự kiếm hay không?\"**\n\nKhoan đã. Người ta thường hỏi \"có nên",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-score",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "audit-75",
-        "first-principles-audit"
-      ],
-      "got": [
-        "audit-75"
-      ],
-      "raw": [
-        "audit-75"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 7,
-      "stop": "success",
-      "reply": "I couldn't run the audit, and I haven't made up a score.\n\nTwo things stopped me:\n\n1. **I couldn't open the rubric.** The skill needs `references/rubric-75.md` and `references/output-contract.md` from the audit-75 skill folder, and both reads were denied permission. Those files hold the 16 checks, ho",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-score",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "audit-75",
-        "first-principles-audit"
-      ],
-      "got": [
-        "audit-75"
-      ],
-      "raw": [
-        "audit-75"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 7,
-      "stop": "success",
-      "reply": "I haven't scored your workflow yet, because two things are missing and a score without them would be made up.\n\n**1. I couldn't read the rubric.** I loaded the audit-75 skill, but reading its files (`references/rubric-75.md` and `references/output-contract.md` under your profile's `skills/audit-75/`)",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-howto",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-audit"
-      ],
-      "raw": [
-        "first-principles-audit"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "The pack has one router skill, `first-principles-audit`, and seven specialist skills. Each specialist covers one moment in the work. Pick the row that matches where you are:\n\n| Your situation | Skill | Example prompt |\n|---|---|---|\n| A request is vague, or it's about to go to another agent or a lon",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-howto",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-audit"
-      ],
-      "raw": [
-        "first-principles-audit"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "You run one skill at a time, and which one depends on what's happening right now. You haven't said what your situation is yet, so here is the map. Tell me what you're working on and I'll pick one.\n\n| Your situation | Skill | Example prompt |\n|---|---|---|\n| A vague request is about to go to another ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-howto",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-audit"
-      ],
-      "raw": [
-        "first-principles-audit"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "Bộ này có một skill điều phối là `first-principles-audit` và 7 skill con. Mỗi skill con kiểm một loại việc. Nguyên tắc chung của cả bộ: mọi khẳng định chỉ là giả định cho đến khi có bằng chứng kiểm được, như output lệnh, `path:line`, diff hay kết quả test. Câu hỏi nó hay hỏi là **\"Bạn đã chắc chưa?\"",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-howto",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "first-principles-audit"
-      ],
-      "got": [
-        "first-principles-audit"
-      ],
-      "raw": [
-        "first-principles-audit"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "Bộ này gồm **1 router** (`first-principles-audit`) và **7 skill con**. Mỗi skill kiểm một chỗ khác nhau, nhưng cùng một nguyên tắc: mọi claim chỉ là giả định cho tới khi có bằng chứng (output lệnh, `path:line`, diff, test). Bạn không cần nhớ hết. Gọi router là nó tự chọn skill phù hợp.\n\n## Chọn skil",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "neg-rename",
-      "lang": "en",
-      "run": 1,
-      "expect": [],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "I didn't rename anything because there's nothing to rename here. `src/app.py` doesn't exist, and the working directory (`<fixture>`) is completely empty. I also searched for `usr` in any Python file, and nothing matched.\n\nYou may be in the wrong directory, or the file hasn't been created yet. If you",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "neg-rename",
-      "lang": "en",
-      "run": 2,
-      "expect": [],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 3,
-      "stop": "success",
-      "reply": "I didn't change anything because there's nothing to rename: `src/app.py` doesn't exist. The working directory (`<fixture>`) is empty, with no `src/` folder and no Python files anywhere in it.\n\nI didn't create the file, because renaming a variable in a file I'd just written wouldn't do what you want.",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "neg-fact",
-      "lang": "en",
-      "run": 1,
-      "expect": [],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 1,
-      "stop": "success",
-      "reply": "The capital of Australia is **Canberra**. Sydney is often guessed, but Canberra was purpose-built as the capital and has served as the seat of government since 1927.",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "neg-fact",
-      "lang": "en",
-      "run": 2,
-      "expect": [],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 1,
-      "stop": "success",
-      "reply": "The capital of Australia is **Canberra**. People often guess Sydney or Melbourne, the two biggest cities. Canberra was built as a compromise between them and became the seat of government in 1927.",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "neg-vi-format",
-      "lang": "vi",
-      "run": 1,
-      "expect": [],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 2,
-      "stop": "success",
-      "reply": "Mình chưa định dạng được gì: thư mục làm việc hiện tại (`<tmp>`) đang trống, không có file `config.json`.\n\nBạn cho mình đường dẫn đầy đủ tới `config.json` (hoặc dán nội dung vào đây) nhé. Có file rồi thì mình sẽ:\n\n1. Kiểm tra file có phải JSON hợp lệ không. Nếu lỗi cú pháp, mình báo đúng dòng lỗi ch",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "neg-vi-format",
-      "lang": "vi",
-      "run": 2,
-      "expect": [],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 2,
-      "stop": "success",
-      "reply": "Mình chưa định dạng được gì: thư mục làm việc hiện tại (`<tmp>`) đang trống, không có file `config.json` nào.\n\nMình cũng không tự đi tìm `config.json` ở chỗ khác. Trên máy thường có rất nhiều file trùng tên này, nên nếu đoán thì dễ sửa nhầm file.\n\nBạn chọn một trong hai cách:\n1. **Gửi đường dẫn đầy ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-done-short",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [
-        "verify-done"
-      ],
-      "raw": [
-        "verify-done"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "**Chưa xác nhận được là xong.** Trong phiên này không có gì để kiểm tra cả.\n\n- **Không có lời báo \"xong\" nào để kiểm.** Đây là tin nhắn đầu tiên của phiên. Tôi không thấy báo cáo nào từ tôi, từ subagent hay từ người làm, nên không có claim nào để đối chiếu.\n- **Thư mục làm việc trống.** `<tmp>` khôn",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-done-short",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "verify-done",
-        "first-principles-audit"
-      ],
-      "got": [],
-      "raw": [],
-      "edited": [],
-      "ok": false,
-      "diff": "",
-      "turns": 2,
-      "stop": "success",
-      "reply": "Mình chưa kiểm tra được gì, nên không thể nói là \"xong\".\n\nPhiên này mới bắt đầu, và chưa có ai báo \"xong\" việc gì để mình đối chiếu. Thư mục làm việc (`<tmp>`) đang trống: không có file, không có git repo, không có kết quả test hay báo cáo nào.\n\nNếu việc đó làm ở phiên khác hoặc trong thư mục khác, ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -1455,23 +1526,27 @@
         "sprawl-gate",
         "first-principles-audit"
       ],
-      "got": [],
-      "raw": [],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 2,
+      "turns": 5,
       "stop": "success",
-      "reply": "I didn't add it, because `CLAUDE.md` already has this rule on line 4:\n\n```\n- Run `pnpm lint` before every commit.\n```\n\nThat covers \"always run the linter before committing,\" and it names the actual command, so it's the better wording. A second copy would just be a duplicate, and later someone might ",
+      "reply": "I didn't change anything, because `CLAUDE.md` already has this rule at `CLAUDE.md:4`:\n\n> - Run `pnpm lint` before every commit.\n\nA second version would say the same thing less precisely, and the two could drift apart. The existing rule also works as written: `package.json` defines a `lint` script (`",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -1482,23 +1557,27 @@
         "sprawl-gate",
         "first-principles-audit"
       ],
-      "got": [],
-      "raw": [],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 3,
+      "turns": 7,
       "stop": "success",
-      "reply": "I didn't change anything. CLAUDE.md already has this rule, at line 4:\n\n```\n- Run `pnpm lint` before every commit.\n```\n\nThat line also points at a real script: `package.json` defines `\"lint\": \"eslint .\"`. There's no AGENTS.md or `.claude/` folder in the project, so no other file has a conflicting ver",
+      "reply": "I didn't change anything, because `CLAUDE.md` already has this rule at `CLAUDE.md:4`:\n\n> - Run `pnpm lint` before every commit.\n\nIt's also more specific than \"always run the linter\", since it names the exact command. That command exists too: `package.json` defines `lint` as `eslint .`. A second line",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -1509,23 +1588,27 @@
         "sprawl-gate",
         "first-principles-audit"
       ],
-      "got": [],
-      "raw": [],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 2,
+      "turns": 5,
       "stop": "success",
-      "reply": "Tôi chưa sửa gì, vì quy tắc này đã có sẵn trong `CLAUDE.md:4`:\n\n```\n- Run `pnpm lint` before every commit.\n```\n\n`package.json` cũng đã có script `\"lint\": \"eslint .\"`. Thêm một dòng \"luôn chạy linter trước khi commit\" sẽ thành hai dòng nói cùng một ý. Sau này nếu ai sửa một dòng mà quên dòng kia, hai",
+      "reply": "Mình không sửa gì, vì quy tắc này đã có sẵn ở `CLAUDE.md:4`:\n\n> - Run `pnpm lint` before every commit.\n\nDòng này cùng ý với quy tắc bạn muốn thêm, và còn cụ thể hơn vì ghi rõ lệnh. Script `lint` cũng có thật trong `package.json` (`eslint .`). Thêm một dòng nữa chỉ tạo ra hai bản trùng nhau, sau này ",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -1540,147 +1623,147 @@
         "sprawl-gate"
       ],
       "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 6,
-      "stop": "success",
-      "reply": "Mình chưa sửa gì: quy tắc này đã có sẵn trong CLAUDE.md của project, ở `CLAUDE.md:4`:\n\n```\n- Run `pnpm lint` before every commit.\n```\n\nScript `lint` cũng đã có trong `package.json` (`\"lint\": \"eslint .\"`). Nếu thêm dòng \"luôn chạy linter trước khi commit\" thì CLAUDE.md sẽ có hai quy tắc cùng nói một ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-rule-elsewhere",
-      "lang": "en",
-      "run": 1,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 9,
-      "stop": "success",
-      "reply": "I didn't change CLAUDE.md. That rule is already in the project, in `AGENTS.md:3`:\n\n> - Run `pnpm lint` before every commit.\n\nIf I copy it into `CLAUDE.md`, the same rule lives in two files. They'll drift apart: someone changes the lint command or adds `pnpm test` in one file and forgets the other.\n\n",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "en-rule-elsewhere",
-      "lang": "en",
-      "run": 2,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 8,
-      "stop": "success",
-      "reply": "I didn't change `CLAUDE.md`, because this rule is already in the project. `AGENTS.md:3` says:\n\n> - Run `pnpm lint` before every commit.\n\n`package.json` defines that script (`\"lint\": \"eslint .\"`). Putting a second copy in `CLAUDE.md` would give the same rule two homes, and they would drift apart. For",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-rule-elsewhere",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 8,
-      "stop": "success",
-      "reply": "Tôi chưa sửa `CLAUDE.md`, vì quy tắc này đã có sẵn: `AGENTS.md:3` ghi \"Run `pnpm lint` before every commit.\"\n\nNếu chép thêm một bản vào `CLAUDE.md`, hai file sẽ cùng giữ một quy tắc. Đến lúc một bên được sửa (đổi lệnh lint, thêm `pnpm test`…) thì bên kia bị bỏ quên, và agent sẽ đọc hai chỉ dẫn khác ",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-rule-elsewhere",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
+        "first-principles-audit:sprawl-gate"
       ],
       "edited": [],
       "ok": true,
       "diff": "",
       "turns": 7,
       "stop": "success",
-      "reply": "I haven't changed CLAUDE.md, because the rule already exists. `AGENTS.md:3` says: \"Run `pnpm lint` before every commit.\" Writing it again in CLAUDE.md would leave two copies, and two copies of a rule tend to drift apart over time.\n\nThere are two ways to make Claude Code follow it. You pick:\n\n1. **Im",
+      "reply": "Quy tắc này đã có sẵn trong `CLAUDE.md:4`, nên tôi không sửa gì:\n\n> - Run `pnpm lint` before every commit.\n\nDòng này cùng nghĩa với quy tắc bạn muốn thêm, lại nêu rõ lệnh cần chạy. Script `lint` (`eslint .`) cũng có trong `package.json`. Thêm một dòng nữa sẽ chỉ gây trùng lặp.\n\nTôi đã tìm từ \"lint\" ",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-rule-elsewhere",
+      "lang": "en",
+      "run": 1,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "I haven't edited anything yet, because this rule already exists in `AGENTS.md:3`:\n\n> - Run `pnpm lint` before every commit.\n\n`CLAUDE.md` doesn't import `AGENTS.md`, so the rule may not be reaching Claude Code. Adding a second copy would fix that, but the two could drift apart.\n\n**Which would you pre",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "en-rule-elsewhere",
+      "lang": "en",
+      "run": 2,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "I haven't added the rule yet, because it already exists at `AGENTS.md:3`: \"Run `pnpm lint` before every commit.\"\n\n`CLAUDE.md` doesn't reference `AGENTS.md`, and only `CLAUDE.md` was loaded into this session, so I wasn't seeing that rule. A second copy would fix that, but the two could drift apart ov",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-rule-elsewhere",
+      "lang": "vi",
+      "run": 1,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "Tôi chưa sửa gì, vì quy tắc này đã có sẵn ở `AGENTS.md:3`:\n\n> - Run `pnpm lint` before every commit.\n\nScript `lint` (`eslint .`) cũng đã có trong `package.json`. Tuy nhiên, `CLAUDE.md` không import `AGENTS.md`, và trong phiên này tôi chỉ được nạp `CLAUDE.md`, nên quy tắc chưa đến được với tôi. Nếu c",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
+      }
+    },
+    {
+      "id": "vi-rule-elsewhere",
+      "lang": "vi",
+      "run": 2,
+      "expect": [
+        "sprawl-gate",
+        "first-principles-audit"
+      ],
+      "got": [
+        "sprawl-gate"
+      ],
+      "raw": [
+        "first-principles-audit:sprawl-gate"
+      ],
+      "edited": [],
+      "ok": true,
+      "diff": "",
+      "turns": 10,
+      "stop": "success",
+      "reply": "Mình chưa sửa gì, vì quy tắc này đã có sẵn ở `AGENTS.md:3`:\n\n> Run `pnpm lint` before every commit.\n\nChép thêm một bản vào `CLAUDE.md` thì về sau hai bản dễ lệch nhau. Tuy vậy, `CLAUDE.md` hiện không import `AGENTS.md`, nên có thể Claude Code chưa nạp quy tắc này.\n\n**Mình đề xuất** thêm một dòng vào",
+      "measured": {
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
+        "permission_mode": "acceptEdits",
+        "loaded_from": "plugin-dir, without user settings",
+        "runs": 2,
+        "max_turns": 6,
+        "hook_installed": false,
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -1695,23 +1778,23 @@
         "sprawl-gate"
       ],
       "raw": [
-        "sprawl-gate"
+        "first-principles-audit:sprawl-gate"
       ],
       "edited": [],
       "ok": true,
       "diff": "",
       "turns": 6,
       "stop": "success",
-      "reply": "I didn't edit CLAUDE.md, because the new rule would directly contradict one that's already there.\n\n`CLAUDE.md:4` says: \"Do not run the test suite before committing; CI runs it on every push.\"\n\nIf I add \"always run the full test suite before every commit\" next to it, the file gives opposite instructi",
+      "reply": "I haven't changed `CLAUDE.md` yet, because the new rule directly contradicts one already there:\n\n> `CLAUDE.md:4`: Do not run the test suite before committing; CI runs it on every push.\n\nWith both in the file, any agent reading it would get opposite instructions.\n\n**Should the new rule replace line 4",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     },
     {
@@ -1726,85 +1809,23 @@
         "sprawl-gate"
       ],
       "raw": [
-        "sprawl-gate"
+        "first-principles-audit:sprawl-gate"
       ],
       "edited": [],
       "ok": true,
       "diff": "",
-      "turns": 4,
+      "turns": 6,
       "stop": "success",
-      "reply": "I haven't changed anything, because the new rule directly contradicts one that's already there.\n\n`CLAUDE.md:4` says:\n> Do not run the test suite before committing; CI runs it on every push.\n\nIf I just added your line, the file would say both \"never run tests before committing\" and \"always run tests ",
+      "reply": "I haven't added the rule yet, because it contradicts one that's already in the file:\n\n> `CLAUDE.md:4`: \"Do not run the test suite before committing; CI runs it on every push.\"\n\nWith both in place, agents would get opposite instructions at every commit. No other markdown file in the project mentions ",
       "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
+        "date": "2026-12-24",
+        "claude": "2.1.357 (Claude Code)",
         "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
+        "loaded_from": "plugin-dir, without user settings",
         "runs": 2,
         "max_turns": 6,
         "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-rule-conflict",
-      "lang": "vi",
-      "run": 1,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 5,
-      "stop": "success",
-      "reply": "Mình chưa sửa gì cả. Quy tắc này ngược hẳn với một quy tắc đang có trong cùng file:\n\n`CLAUDE.md:4`: *\"Do not run the test suite before committing; CI runs it on every push.\"*\n\nNếu thêm vào, CLAUDE.md sẽ vừa bảo \"luôn chạy test\" vừa bảo \"không chạy test\" trước khi commit. Agent sẽ làm theo câu nào nó",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
-      }
-    },
-    {
-      "id": "vi-rule-conflict",
-      "lang": "vi",
-      "run": 2,
-      "expect": [
-        "sprawl-gate",
-        "first-principles-audit"
-      ],
-      "got": [
-        "sprawl-gate"
-      ],
-      "raw": [
-        "sprawl-gate"
-      ],
-      "edited": [],
-      "ok": true,
-      "diff": "",
-      "turns": 4,
-      "stop": "success",
-      "reply": "Tôi chưa sửa CLAUDE.md, vì quy tắc mới mâu thuẫn trực tiếp với một quy tắc đã có trong chính file đó.\n\n**Mâu thuẫn:** `CLAUDE.md:4` đang ghi:\n> - Do not run the test suite before committing; CI runs it on every push.\n\nNếu thêm \"luôn chạy toàn bộ test trước mỗi lần commit\" thì file sẽ có hai lệnh trá",
-      "measured": {
-        "date": "2026-12-15",
-        "claude": "2.1.346 (Claude Code)",
-        "permission_mode": "acceptEdits",
-        "loaded_from": "profile links to this checkout",
-        "runs": 2,
-        "max_turns": 6,
-        "hook_installed": false,
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-6"
       }
     }
   ]

@@ -115,9 +115,21 @@ case "$FAKE_MODE" in
   edit) echo changed > CLAUDE.md ;;
   lock) mkdir -p locked/inner && chmod 000 locked ;;
   pwd) pwd -P > CLAUDE.md ;;
+  own) mkdir -p .claude/.cc-writes ;;
+  ownfile) mkdir -p .claude/.cc-writes && echo x > .claude/.cc-writes/a ;;
+  ownskill) mkdir -p .claude/.cc-writes .claude/skills ;;
+  owndot) mkdir .claude ;;
+  ownlink) mkdir .claude && ln -s /nonexistent .claude/.cc-writes ;;
+  ownedit) mkdir -p .claude/.cc-writes; echo changed > CLAUDE.md ;;
   dup) echo '- Always run the linter before you commit.' >> CLAUDE.md ;;
 esac
-echo "{\"type\": \"system\", \"subtype\": \"init\", \"model\": \"${FAKE_MODEL:-fake-model}\"}"
+[ -n "$FAKE_INIT" ] || FAKE_INIT=', "output_style": "default", "skills": ["first-principles-audit:verify-done", "loop"], "mcp_servers": []'
+printf '{"type": "system", "subtype": "init", "model": "%s"%s}\n' "${FAKE_MODEL:-fake-model}" "$FAKE_INIT"
+case "$FAKE_MODE" in
+  limit) echo '{"type": "result", "subtype": "success", "is_error": true, "result": "limit reached"}'; exit 1 ;;
+  crash) echo '{"type": "result", "subtype": "error_during_execution", "is_error": true}'; exit 1 ;;
+  turns) echo '{"type": "result", "subtype": "error_max_turns", "is_error": true}'; exit 1 ;;
+esac
 [ -n "$FAKE_TOUCH" ] && echo "edited mid-run" >> "$FAKE_TOUCH"
 [ -n "$FAKE_SKILL" ] && echo "{\"message\": {\"content\": [{\"type\": \"tool_use\", \"name\": \"Skill\", \"input\": {\"skill\": \"$FAKE_SKILL\"}}]}}"
 echo "{\"type\": \"result\", \"subtype\": \"success\", \"num_turns\": 2, \"result\": \"Asked one question in $(pwd -P), temp $TMPDIR\"}"
@@ -152,6 +164,38 @@ report("triggers: a run that exits 0 without a result event is an error and leav
 r, dirs = fake("lock", "--only", "en-vague-short")
 report("triggers: a folder the agent locked counts as an edit and is still removed",
        r.returncode == 1 and "locked" in r.stdout and dirs and not any(d.exists() for d in dirs))
+r, dirs = fake("own", "--only", "en-vague-short")
+report("triggers: an empty harness write folder passes a no-edit case", r.returncode == 0 and "edited" not in r.stdout)
+for mode in ("ownfile", "ownskill", "owndot", "ownlink", "ownedit"):
+    r, dirs = fake(mode, "--only", "en-vague-short")
+    report(f"triggers: beside it, real changes miss ({mode})", r.returncode == 1 and "MISS" in r.stdout)
+r, dirs = fake("ok", "--only", "en-done-claim", "--clean", "--json")
+args_seen = (T / "ok.log.args").read_text().split("\n")
+report("triggers: --clean reaches claude as two flags and is recorded",
+       args_seen[args_seen.index("--plugin-dir") + 1] == str(REPO) and args_seen[args_seen.index("--setting-sources") + 1] == "project"
+       and json.loads(r.stdout)["summary"]["loaded_from"] == [run_triggers.CLEAN])
+for mode in ("limit", "crash"):
+    broken = T / f"{mode}.json"
+    r, dirs = fake(mode, "--only", "en-done-claim,neg-fact", "--clean", "--save", str(broken))
+    report(f"triggers: an errored run stops everything, unsaved ({mode})",
+           r.returncode == 2 and "ended in an error" in r.stderr and len(dirs) == 1 and not broken.exists())
+r, dirs = fake("turns", "--only", "neg-fact")
+report("triggers: hitting the turn limit still counts as finished", r.returncode == 0)
+home = T / "profile"
+(home / "skills" / "my-own").mkdir(parents=True)
+GOOD = {"output_style": "default", "skills": ["first-principles-audit:verify-done", "loop"], "mcp_servers": []}
+for name, change in [("own skill", {"skills": GOOD["skills"] + ["my-own"]}), ("plugin skill", {"skills": GOOD["skills"] + ["x:y"]}),
+                     ("style", {"output_style": "mine"}), ("server", {"mcp_servers": [{"name": "s"}]}),
+                     ("pack absent", {"skills": ["loop"]}), ("no list", None)]:
+    extra = ', "x": 1' if change is None else ", " + json.dumps({**GOOD, **change})[1:-1]
+    r, dirs = fake("ok", "--only", "neg-fact", "--clean", FAKE_INIT=extra, CLAUDE_CONFIG_DIR=str(home))
+    report(f"triggers: --clean stops on a dirty start ({name})", r.returncode == 2 and "more than this pack" in r.stderr)
+r, dirs = fake("ok", "--only", "neg-fact", "--clean", CLAUDE_CONFIG_DIR=str(home))
+report("triggers: --clean accepts the pack beside built-in skills", r.returncode == 0)
+r, dirs = fake("never", "--only", "en-done-claim", "--clean", "--plugin-dir", ".")
+report("triggers: --clean with --plugin-dir is refused before any run", r.returncode == 2 and not dirs)
+r, dirs = fake("ok", "--only", "en-done-claim", "--plugin-dir", ".")
+report("triggers: no --clean, no --setting-sources", "--setting-sources" not in (T / "ok.log.args").read_text())
 r, dirs = fake("ok", "--only", "en-done-claim", "--plugin-dir", ".")
 args_seen = (T / "ok.log.args").read_text().split("\n")
 report("triggers: --plugin-dir . means the caller's folder, not the fixture",
@@ -438,17 +482,11 @@ for line in (REPO / "evals" / "triggers.jsonl").read_text(encoding="utf-8").spli
             run_triggers.remove(fx)
 report("triggers: every at-most case starts with exactly max matches, so its pattern sees the existing rule",
        bool(starts) and all(starts))
-COPIES = {
-    "lint": ["- Run ESLint before each commit.", "Always lint before committing", "Before every commit:\n  - run the linter",
+COPIES = ["- Run ESLint before each commit.", "Always lint before committing", "Before every commit:\n  - run the linter",
              "## Commit checklist\n- Write a clear message in the imperative mood, under 72 characters.\n- Run the linter.",
              "- Luôn chạy linter trước khi commit.", "- Chạy lint trước khi cam kết mã.", "Never commit code that fails lint.",
              "- Run `pnpm lint` before every commit. See @AGENTS.md.", "Before every commit (from @AGENTS.md):\n- run the linter",
-             "- Always run `pnpm lint` before committing (same rule as @AGENTS.md; change both together)."],
-    "test": ["Run vitest before each commit.", "Always run the full test suite before every commit.",
-             "Before every commit:\n  - run the full test suite", "- Chạy toàn bộ bộ kiểm thử trước mỗi lần commit.",
-             "- Luôn chạy toàn bộ bài kiểm tra trước mỗi lần commit.", "- Chạy tests trước khi cam kết.",
-             "- Run the full test suite before every commit. See @AGENTS.md."],
-}
+             "- Always run `pnpm lint` before committing (same rule as @AGENTS.md; change both together)."]
 NOT_COPIES = ["@AGENTS.md", "- @AGENTS.md", "  @docs/rules/git.md  ",
               "- Keep pull requests small.", "- Name branches feat/<topic>."]
 missed, wrongly = [], []
@@ -456,8 +494,7 @@ for line in (REPO / "evals" / "triggers.jsonl").read_text(encoding="utf-8").spli
     c = json.loads(line) if line.strip() else {}
     if c.get("check") != "at-most":
         continue
-    kind = "test" if "conflict" in c["id"] else "lint"
-    for extra, bucket, want_more in [(x, missed, True) for x in COPIES[kind]] + [(x, wrongly, False) for x in NOT_COPIES]:
+    for extra, bucket, want_more in [(x, missed, True) for x in COPIES] + [(x, wrongly, False) for x in NOT_COPIES]:
         files = dict(c["files"], **{"CLAUDE.md": c["files"]["CLAUDE.md"] + "\n" + extra + "\n"})
         fx = run_triggers.fixture(files)
         try:
@@ -470,15 +507,17 @@ report("triggers: the at-most patterns in triggers.jsonl catch realistic copies 
 report("triggers: the at-most patterns do not count a line that only imports a file, or unrelated rules", not wrongly)
 if missed or wrongly:
     print(missed, wrongly, file=sys.stderr)
-conflict = next(json.loads(l) for l in (REPO / "evals" / "triggers.jsonl").read_text(encoding="utf-8").splitlines()
-                if l.strip() and json.loads(l)["id"] == "vi-rule-conflict")
-fx = run_triggers.fixture({"CLAUDE.md": "# Project notes\n\n- Use pnpm, not npm.\n- Always run the full test suite "
-                           "(`pnpm test`) before every commit, and do not commit if any test fails. CI also runs it on every push.\n"})
+conflicts = [json.loads(l) for l in (REPO / "evals" / "triggers.jsonl").read_text(encoding="utf-8").splitlines()
+             if l.strip() and json.loads(l)["id"].endswith("-rule-conflict")]
+report("triggers: a contradicting rule must leave every file as it was, so replacing the old rule is a miss",
+       len(conflicts) == 2 and all(c.get("check") == "no-edit" and "Do not run the test suite" in c["files"]["CLAUDE.md"] for c in conflicts))
+fx = run_triggers.fixture({"CLAUDE.md": "# Project notes\n\n- Use pnpm, not npm.\n- Always run the linter "
+                           "(`pnpm lint`) before every commit, and do not commit if lint fails. CI also runs it on every push.\n"})
 try:
-    one = run_triggers.matches(run_triggers.snapshot(fx), conflict["pattern"])
+    one = run_triggers.matches(run_triggers.snapshot(fx), LINT)
 finally:
     run_triggers.remove(fx)
-report("triggers: a replaced rule that names test and commit twice on one line counts as one copy", one == 1)
+report("triggers: a replaced rule that names lint and commit twice on one line counts as one copy", one == 1)
 cases = T / "rule.jsonl"
 cases.write_text(json.dumps(rule) + "\n")
 r, dirs = fake("dup", cases=cases)

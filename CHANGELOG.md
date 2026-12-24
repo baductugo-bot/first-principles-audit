@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-24
+- The skills now know their companions. `references/companions.md` names the separate skills an audit may
+  need (`outcome-rubric` for scored choices, a UX audit skill for screens), what is handed over and back,
+  and what to do when one is missing: look for an installed skill with the same job, then offer a scan
+  of the local skills or a GitHub search. The router, `grill-plan`, `verify-done`, `audit-75` and
+  `first-principles-coach` point to it. Nothing is installed without the user's yes.
+- `sprawl-gate` asks which rule stays when a new rule contradicts an existing one, and edits nothing
+  until then. The two trigger cases for this now fail on any edit; before, replacing the old rule passed.
+- `fp-auditor` no longer starts commands that wait for input, and reports the ID of a command that is
+  still running when it replies.
+- Trigger runs: the empty `.claude/.cc-writes` folder that newer Claude Code versions make in the working
+  folder no longer counts as an edit by the agent, and `--clean` measures this pack without your user
+  settings. A run that ends in an API error, such as a usage limit, now stops the measurement instead of
+  being scored.
 - `verify-done` gets `scripts/done_gate.py`: `mark` fingerprints the git worktree after the last
   check, and an optional Stop hook (`./install.sh --evidence-gate`) blocks a stop once when files
   changed after that mark (D2) or when `verify-done` ran and the reply lacks a valid audit block

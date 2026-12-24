@@ -33,7 +33,7 @@ governance.md §3 and §9, and the agent-facing summary is in `AGENTS.md`.
 
 ## Checking trigger behaviour
 
-`python3 evals/run_triggers.py --plugin-dir . --permission-mode acceptEdits` runs every case in `evals/triggers.jsonl` against
+`python3 evals/run_triggers.py --clean --permission-mode acceptEdits` runs every case in `evals/triggers.jsonl` against
 your Claude Code login. It costs model usage, so it is not part of CI; an agent asks the owner
 before running it. Include its summary line when you change a file under `skills/`, `agents/` or
 `.claude-plugin/`, the runner or a case; a maintainer measures again before the merge, because the
