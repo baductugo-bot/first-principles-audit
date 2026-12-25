@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- `grill-plan` has twelve checks. P1 also asks that each request traces to an acceptance check, and P6 that the live
+  state is read again right before acting. New: P11, every result has a next step, and P12, an unknown state is named
+  and holds the part it touches. They come from a spec that passed its checks while a request had no check, most
+  results led nowhere, and a setting it did not know was skipped in silence.
+
 ## 1.1.0 — 2026-12-24
 - The skills now know their companions. `references/companions.md` names the separate skills an audit may
   need (`outcome-rubric` for scored choices, a UX audit skill for screens), what is handed over and back,

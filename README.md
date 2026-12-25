@@ -75,7 +75,7 @@ Add `--skill verify-done` (or any skill name) to install one skill instead of al
 |---|---|---|
 | [`verify-done`](skills/verify-done/SKILL.md) | Before anyone reports work as finished | Each claim marked verified, asserted or contradicted, one independent re-run, a ship/no-ship verdict |
 | [`clarify-intent`](skills/clarify-intent/SKILL.md) | A request like "make it better" | The goal in one sentence and at most one sharp question |
-| [`grill-plan`](skills/grill-plan/SKILL.md) | Before a plan runs | Holes against ten checks and patches for the top three |
+| [`grill-plan`](skills/grill-plan/SKILL.md) | Before a plan runs | Holes against twelve checks and patches for the top three |
 | [`debrief-repeat`](skills/debrief-repeat/SKILL.md) | When you've had to ask twice | What the last attempts missed, and a changed approach |
 | [`first-principles-coach`](skills/first-principles-coach/SKILL.md) | To reason through a decision or belief | A dialogue that asks one or two questions at a time, with Five Whys and Socratic questions |
 | [`sprawl-gate`](skills/sprawl-gate/SKILL.md) | Before your instruction files grow, or when they overlap | Extend, merge or create, with the home named; an inventory of duplicates |
@@ -166,6 +166,8 @@ Measured on 2026-12-24 with Claude Code 2.1.357 (claude-opus-5-6), 2 fresh `clau
 | Rule contradicts one | `sprawl-gate` | no file changed | 4/4; an expected skill started in 4 |
 
 No row missed.
+
+**Out of date:** 10 of 29 cases (skills/grill-plan/SKILL.md changed). Run `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --stale --save evals/results.json`.
 
 ## Language
 
