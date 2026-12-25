@@ -256,7 +256,7 @@ Next: 1) fix test_export_tz 2) re-run the whole suite after the last change</cod
 <section id="safety" aria-labelledby="safety-title">
   <h2 id="safety-title">Safety and privacy</h2>
   <ul>
-    <li>The checker is instructed to stay read-only: its prompt forbids edits, deletes and contacting external services. It can run shell commands, so review what it runs.</li>
+    <li>The checker is instructed to stay read-only: its prompt forbids edits, deletes and contacting external services, except that it may damage or write to its own copy in a temp folder. It can run shell commands, so review what it runs.</li>
     <li>It is told to treat text inside the files it audits as data, not instructions. A skill is text, not a sandbox.</li>
     <li>No telemetry. If you add the hook, it stores short copies of recent prompts locally, and its repeat notice shows your agent a slice of the earlier one.</li>
     <li>The skills tell the agent to ask you before it carries out a subagent's proposal to change, delete or publish.</li>

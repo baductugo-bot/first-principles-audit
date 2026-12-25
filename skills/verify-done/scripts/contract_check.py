@@ -45,9 +45,11 @@ BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 SECTION_KEY = re.compile(r"^\s*(?:Goal|Verdict|Gaps|Assumptions|Next|Rule candidate\b[^:\n]*)\s*:|^\s*Use\s*:\s*(?:READY|LIMITED|NOT-READY)\b|^AUDIT\s*·")
 USE_LINE = re.compile(r"^\s*Use\s*:\s*(?:READY|LIMITED|NOT-READY)\b")
 # A Use line that was attempted but misspelled: a Use-like key in any case, or one of the values in capitals after
-# another short key ("Status: ready for review" is ordinary text).
+# another short key ("Status: ready for review" is ordinary text). A key that only starts with a Use word ("Dùng được:")
+# counts with a value in any case.
 USE_LIKE = re.compile(
     r"(?i)^\W*(?:\d+[.)]\W*)?(?:(?:use|usage|dùng|sử dụng)\b[^:：\w]*(?:[:：–—-]|(?:NOT[-_ ]?READY|READY|LIMITED)\b)"
+    r"|(?:use|usage|usable|dùng|sử dụng|使用|可用)[^:：]{0,20}[:：]\W*(?:NOT[-_ ]?READY|READY|LIMITED|SẴN SÀNG)\b"
     r"|[^:：]{1,24}[:：]\W*(?-i:NOT[-_ ]?READY|READY|LIMITED|SẴN SÀNG)\b)")
 CHECKABLE = re.compile(r"[\w./-]+\.\w+:\d+|`[^`]+`|https?://\S+|\"[^\"]{3,}\"")
 SELF_CHECKED = re.compile(r"(?i)\b(?:I|we) (?:ran|read|grepped|opened|reproduced)\b|\b(?:tôi|mình) (?:đã )?(?:chạy|đọc|mở|grep|tái hiện)\b|\bexit(?: code)? \d|\bra \"|我(?:运行|读|打开)了")
@@ -89,9 +91,10 @@ def check_use(lines: list[str], verdict: str | None, severities: list[str], add)
     Between "Verdict:" and the next key a line that looks like a Use line counts, so a misspelled one cannot pass for an older
     reply; other lines there, such as "Counts:", are left alone. Elsewhere only a real Use line counts: a wrapped
     sentence may start with "Use:"."""
-    def first(key: str) -> int:
-        return next((i for i, l in enumerate(lines) if re.match(rf"^\s*{key}\s*:", l)), len(lines))
-    head = range(first("Verdict") + 1, min(map(first, ("Gaps", "Assumptions", "Next"))))
+    def first(keys: str, start: int = 0) -> int:
+        return next((i for i in range(start, len(lines)) if re.match(rf"^\s*(?:{keys})\s*:", lines[i])), len(lines))
+    top = first("Verdict") + 1
+    head = range(top, first("Gaps|Assumptions|Next", top))
     at = [i for i, l in enumerate(lines) if USE_LINE.match(l) or (i in head and USE_LIKE.match(l))]
     if not at:
         return None

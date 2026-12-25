@@ -6,7 +6,8 @@
   and holds the part it touches. They come from a spec that passed its checks while a request had no check, most
   results led nowhere, and a setting it did not know was skipped in silence.
 - `verify-done` has a check V7: who else writes each file the work writes, and was a second writer or a damaged input
-  tried? A tool passed 170 tests and six audits while it could write over somebody else's change.
+  tried? A tool passed its tests and several audits while it could write over somebody else's change. For this check the
+  `fp-auditor` agent may damage or write to its own copy in a new temp folder; the real files stay read-only for it.
 - The audit block has a `Use` line under the verdict: `READY`, `LIMITED` or `NOT-READY`, and what not to rely on. `GAPS`
   alone did not say whether the work can be used now. The three verdicts stay as they were, and a block without the line
   is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support.

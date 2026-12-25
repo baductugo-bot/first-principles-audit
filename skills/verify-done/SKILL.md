@@ -44,7 +44,7 @@ output, and a verdict. Ends with the audit block.
 | V4 | The change serves the end goal |
 | V5 | No stub, TODO, skipped test or placeholder is left behind |
 | V6 | A subagent's audit reply passes `scripts/contract_check.py` |
-| V7 | For each file the work writes: who else writes it, and was that second writer tried? Was each input tried missing and damaged? If the work writes no shared file, say so |
+| V7 | For each file the work writes: who else writes it, and was that second writer tried? Was each input tried missing and damaged? Try both only on a copy in a new temp folder, never on the real files. If the work writes no shared file, say so |
 
 ## Independent checker
 

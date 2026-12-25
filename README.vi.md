@@ -36,7 +36,7 @@ Agent Skills. **Không dành cho:** chat thuần, không có file hay lệnh nà
 |---|---|---|
 | `verify-done` | Agent, subagent hoặc chính bạn sắp nói "xong", "đã sửa", "test pass" | Từng claim được đối chiếu bằng chứng, một lần chạy lại độc lập, verdict có ship được không |
 | `clarify-intent` | Prompt mơ hồ ("làm cho đẹp hơn") hoặc hiểu được hai cách | Mục tiêu trong một câu và tối đa một câu hỏi |
-| `grill-plan` | Plan hoặc spec sắp được thực thi | Lỗ hổng theo 10 tiêu chí và cách vá 3 lỗ lớn nhất |
+| `grill-plan` | Plan hoặc spec sắp được thực thi | Lỗ hổng theo 12 tiêu chí và cách vá 3 lỗ lớn nhất |
 | `debrief-repeat` | Bạn phải nhắc lại cùng một ý, hoặc fix cứ hỏng | Lần trước bỏ sót gì, và cách làm khác đi |
 | `first-principles-coach` | Bạn muốn mổ xẻ một vấn đề hay một niềm tin | Đối thoại 1–2 câu hỏi mỗi lượt, Five Whys và câu hỏi Socratic |
 | `sprawl-gate` | Sắp thêm rule, skill, agent, hook, hoặc các file đang chồng chéo | Mở rộng, gộp hay tạo mới, có chỉ rõ chỗ đặt |

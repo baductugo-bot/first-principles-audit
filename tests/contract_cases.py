@@ -112,8 +112,9 @@ for _key in ("**Use:** READY", "use: READY", "USE: READY", "- Use: READY", "Use�
     CASES.append((f"Use key misspelled as {_key} does not pass for an older reply", "C9", used(_key, "BLOCK", "high")))
 for _line in ("Coverage: limited", "Status: ready for review", "Trạng thái: sẵn sàng thử"):
     CASES.append((f"older reply: an ordinary line under the verdict passes: {_line}", None, used(_line)))
-for _line in ("Status: READY", "Trạng thái: SẴN SÀNG", "Ready for use: NOT-READY"):
-    CASES.append((f"a value in capitals after another key does not pass for an older reply: {_line}", "C9", used(_line, "BLOCK", "high")))
+for _line in ("Status: READY", "Trạng thái: SẴN SÀNG", "Ready for use: NOT-READY", "Dùng được: ready", "Usable: Ready",
+              "Use now: limited", "使用: ready"):
+    CASES.append((f"a value in capitals, or after a key that starts with a Use word, does not pass for an older reply: {_line}", "C9", used(_line, "BLOCK", "high")))
 CASES += [
     ("Use limit copied from the template", "C9", used("Use: LIMITED — <what it is good for now; what not to rely on>")),
     ("Use limit without a word", "C9", used("Use: LIMITED — —")),
@@ -130,6 +131,8 @@ CASES += [
      "AUDIT · verify-done · x\nGoal: ship.\nVerdict: PASS\nAssumptions: none\nNext: ready to ship\n"),
     ("a PASS reply without Gaps may have a Use line and ready in the Next line", None,
      "AUDIT · verify-done · x\nGoal: ship.\nVerdict: PASS\nUse: READY\nAssumptions: none\nNext: ready to ship\n"),
+    ("a Use line under a verdict that comes after the assumptions passes", None,
+     "AUDIT · verify-done · x\nGoal: ship.\nAssumptions: none\nVerdict: PASS\nUse: READY\nNext: ready to ship\n"),
     ("older reply: a line after Next that starts with Use: passes", None,
      "AUDIT · verify-done · x\nGoal: ship.\nVerdict: GAPS\nGaps:\n  - [V1] med — `a.py:3` fails → fix it\nNext: 1) go\nUse: the new flag from now on\n"),
 ]
