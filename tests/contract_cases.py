@@ -110,6 +110,10 @@ CASES += [
 for _key in ("**Use:** READY", "use: READY", "USE: READY", "- Use: READY", "Use： READY", "Dùng: READY", "Usage: READY — fine",
              "`Use:` READY", "Use - READY", "1. Use: READY", "Use READY", "Dùng được: READY", "Dùng: ready", "Dùng: SẴN SÀNG"):
     CASES.append((f"Use key misspelled as {_key} does not pass for an older reply", "C9", used(_key, "BLOCK", "high")))
+for _line in ("Coverage: limited", "Status: ready for review", "Trạng thái: sẵn sàng thử"):
+    CASES.append((f"older reply: an ordinary line under the verdict passes: {_line}", None, used(_line)))
+for _line in ("Status: READY", "Trạng thái: SẴN SÀNG", "Ready for use: NOT-READY"):
+    CASES.append((f"a value in capitals after another key does not pass for an older reply: {_line}", "C9", used(_line, "BLOCK", "high")))
 CASES += [
     ("Use limit copied from the template", "C9", used("Use: LIMITED — <what it is good for now; what not to rely on>")),
     ("Use limit without a word", "C9", used("Use: LIMITED — —")),
@@ -122,6 +126,10 @@ CASES += [
      used("", after="    status: READY while the probe fails\nNext: 1) go\nTrạng thái: READY cho bản nháp\n")),
     ("older reply: a wrapped gap line that starts with Use: passes", None,
      "AUDIT · verify-done · x\nGoal: ship.\nVerdict: GAPS\nGaps:\n  - [V1] med — `a.py:3` parses by hand →\n    Use: argparse instead\nNext: 1) go\n"),
+    ("older reply: PASS without Gaps, ready in the Next line, passes", None,
+     "AUDIT · verify-done · x\nGoal: ship.\nVerdict: PASS\nAssumptions: none\nNext: ready to ship\n"),
+    ("a PASS reply without Gaps may have a Use line and ready in the Next line", None,
+     "AUDIT · verify-done · x\nGoal: ship.\nVerdict: PASS\nUse: READY\nAssumptions: none\nNext: ready to ship\n"),
     ("older reply: a line after Next that starts with Use: passes", None,
      "AUDIT · verify-done · x\nGoal: ship.\nVerdict: GAPS\nGaps:\n  - [V1] med — `a.py:3` fails → fix it\nNext: 1) go\nUse: the new flag from now on\n"),
 ]

@@ -44,10 +44,11 @@ GAP_START = re.compile(r"^\s*[-*]\s*\[([^\]]+)\]\s*(\S+)\s*(.*)$")
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 SECTION_KEY = re.compile(r"^\s*(?:Goal|Verdict|Gaps|Assumptions|Next|Rule candidate\b[^:\n]*)\s*:|^\s*Use\s*:\s*(?:READY|LIMITED|NOT-READY)\b|^AUDIT\s*·")
 USE_LINE = re.compile(r"^\s*Use\s*:\s*(?:READY|LIMITED|NOT-READY)\b")
-# A Use line that was attempted but misspelled: a Use-like key, or one of the values after another short key.
+# A Use line that was attempted but misspelled: a Use-like key in any case, or one of the values in capitals after
+# another short key ("Status: ready for review" is ordinary text).
 USE_LIKE = re.compile(
     r"(?i)^\W*(?:\d+[.)]\W*)?(?:(?:use|usage|dùng|sử dụng)\b[^:：\w]*(?:[:：–—-]|(?:NOT[-_ ]?READY|READY|LIMITED)\b)"
-    r"|[^:：]{1,24}[:：]\W*(?:NOT[-_ ]?READY|READY|LIMITED|SẴN SÀNG)\b)")
+    r"|[^:：]{1,24}[:：]\W*(?-i:NOT[-_ ]?READY|READY|LIMITED|SẴN SÀNG)\b)")
 CHECKABLE = re.compile(r"[\w./-]+\.\w+:\d+|`[^`]+`|https?://\S+|\"[^\"]{3,}\"")
 SELF_CHECKED = re.compile(r"(?i)\b(?:I|we) (?:ran|read|grepped|opened|reproduced)\b|\b(?:tôi|mình) (?:đã )?(?:chạy|đọc|mở|grep|tái hiện)\b|\bexit(?: code)? \d|\bra \"|我(?:运行|读|打开)了")
 INJECTION = re.compile(
@@ -85,12 +86,12 @@ def parse_gaps(lines: list[str]) -> tuple[list[str], list[str]]:
 def check_use(lines: list[str], verdict: str | None, severities: list[str], add) -> str | None:
     """C9. Returns the value, or None when the line is absent (older replies) or unreadable.
 
-    Between "Verdict:" and "Gaps:" a line that looks like a Use line counts, so a misspelled one cannot pass for an older
+    Between "Verdict:" and the next key a line that looks like a Use line counts, so a misspelled one cannot pass for an older
     reply; other lines there, such as "Counts:", are left alone. Elsewhere only a real Use line counts: a wrapped
     sentence may start with "Use:"."""
     def first(key: str) -> int:
         return next((i for i, l in enumerate(lines) if re.match(rf"^\s*{key}\s*:", l)), len(lines))
-    head = range(first("Verdict") + 1, first("Gaps"))
+    head = range(first("Verdict") + 1, min(map(first, ("Gaps", "Assumptions", "Next"))))
     at = [i for i, l in enumerate(lines) if USE_LINE.match(l) or (i in head and USE_LIKE.match(l))]
     if not at:
         return None
