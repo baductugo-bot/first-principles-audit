@@ -68,7 +68,7 @@ máy bạn hoặc tìm repo tương đương trên GitHub. Agent không tự cà
 
 ## Ngôn ngữ
 
-Skill trả lời theo ngôn ngữ bạn đang viết. Các key của khối audit (`Goal`, `Verdict`, `Gaps`,
+Skill trả lời theo ngôn ngữ bạn đang viết. Các key của khối audit (`Goal`, `Verdict`, `Use`, `Gaps`,
 `Assumptions`, `Next`) giữ tiếng Anh để agent nào cũng đọc được.
 
 ## Quyền riêng tư

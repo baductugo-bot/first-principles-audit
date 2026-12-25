@@ -33,6 +33,8 @@ output, and a verdict. Ends with the audit block.
    path? Flag effort that didn't contribute.
 6. **Write the verdict.** If anything is contradicted, the verdict is BLOCK and names the exact
    failing evidence.
+7. **Write `Use`**, so the reader knows what they can do now: `READY`, `LIMITED` or `NOT-READY`, by the rule in
+   the output contract.
 
 | Id | Check |
 |---|---|
@@ -51,8 +53,8 @@ For non-trivial work, don't check it in the pass that produced it.
 - **Any other runtime:** start a fresh subagent or session with the brief in
   `references/checker-brief.md`.
 
-Give the checker the end goal, the claimed changes, the paths and the acceptance check. Don't
-give it your conclusion, and strip the maker's notes and self-assessment, so it grades the
+Give the checker the end goal, who will use the result, the claimed changes, the paths, the acceptance check
+and how the work can be undone. Don't give it your conclusion, and strip the maker's notes and self-assessment, so it grades the
 artifact rather than the story about it.
 
 When the reply comes back, run it through the contract check:

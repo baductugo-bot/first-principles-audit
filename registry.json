@@ -1832,6 +1832,30 @@
         }
       }
     },
+    "use-values": {
+      "source": {
+        "file": "skills/first-principles-audit/references/output-contract.md",
+        "regex": "Use: ([A-Z-]+) \\| ([A-Z-]+) \\| ([A-Z-]+)"
+      },
+      "mirrors": [
+        {
+          "file": "skills/verify-done/references/checker-brief.md",
+          "regex": "Use: ([A-Z-]+) \\| ([A-Z-]+) \\| ([A-Z-]+)"
+        },
+        {
+          "file": "scripts/demo.template.html",
+          "regex": "Use: ([A-Z-]+) \\| ([A-Z-]+) \\| ([A-Z-]+)"
+        },
+        {
+          "file": "skills/verify-done/scripts/contract_check.py",
+          "regex": "USES = \\(\"([A-Z-]+)\", \"([A-Z-]+)\", \"([A-Z-]+)\"\\)"
+        }
+      ],
+      "forbid": [
+        "\\bNOT[ _]READY\\b",
+        "\\bREADY \\| (?!LIMITED)[A-Z-]{3,}"
+      ]
+    },
     "severities": {
       "source": {
         "file": "skills/first-principles-audit/references/output-contract.md",

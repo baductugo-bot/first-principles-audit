@@ -32,6 +32,7 @@ itself and reads the diff:
 AUDIT · verify-done · CSV export date fix
 Goal: Exported CSV dates match the invoice date in every time zone.
 Verdict: BLOCK
+Use: NOT-READY — good for exports in the default time zone; do not send files to other regions
 Gaps:
   - [V1] high — I ran `pytest tests/test_export.py`: "1 failed, 11 passed" (test_export_tz) → fix the time-zone case before shipping
   - [V5] med — `src/export.py:88` still has "TODO: handle UTC offset" → remove the stub or file it as a known gap
@@ -167,11 +168,11 @@ Measured on 2026-12-24 with Claude Code 2.1.357 (claude-opus-5-6), 2 fresh `clau
 
 No row missed.
 
-**Out of date:** 10 of 29 cases (skills/grill-plan/SKILL.md changed). Run `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --stale --save evals/results.json`.
+**Out of date:** 10 of 29 cases (skills/audit-75/references/output-contract.md changed). Run `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --stale --save evals/results.json`.
 
 ## Language
 
-The skills reply in the language you write in. The keys of the audit block (`Goal`, `Verdict`,
+The skills reply in the language you write in. The keys of the audit block (`Goal`, `Verdict`, `Use`,
 `Gaps`, `Assumptions`, `Next`) stay in English, so agents can parse a reply in any language.
 Vietnamese and English are tested the most; other languages work but are tested less.
 

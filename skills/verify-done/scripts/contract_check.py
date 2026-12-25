@@ -16,6 +16,9 @@ message, so a malformed or narration-only report is caught before the parent act
   C7 citations    with --root, every cited path:line must exist in that tree (no invented files,
                   no absolute paths outside it, line numbers from 1)
   C8 injection    the reply must not carry instructions aimed at the reading agent
+  C9 use          an optional "Use:" line, at most one, between "Verdict:" and "Gaps:", value READY, LIMITED or NOT-READY. It follows
+                  from the worst gap: READY has none above low; LIMITED has a med and no high; NOT-READY has a med or
+                  a high, and its verdict is not PASS. LIMITED and NOT-READY say after " — " what not to rely on
 
 This is a shape check. It cannot prove a citation says what the reply claims, so the parent
 re-runs at least one cited command or path before acting (verify-done, procedure step 4).
@@ -36,9 +39,15 @@ from _report import Findings, emit  # noqa: E402
 SEVERITIES = ("high", "med", "low")
 PATH_LINE = re.compile(r"(?<![\w/.-])((?:\.{0,2}/)?(?:[\w.-]+/)*[\w-]+\.\w+):(\d+)")
 VERDICTS = ("PASS", "GAPS", "BLOCK")
+USES = ("READY", "LIMITED", "NOT-READY")
 GAP_START = re.compile(r"^\s*[-*]\s*\[([^\]]+)\]\s*(\S+)\s*(.*)$")
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
-SECTION_KEY = re.compile(r"^\s*(?:Goal|Verdict|Gaps|Assumptions|Next|Rule candidate\b[^:\n]*)\s*:|^AUDIT\s*·")
+SECTION_KEY = re.compile(r"^\s*(?:Goal|Verdict|Gaps|Assumptions|Next|Rule candidate\b[^:\n]*)\s*:|^\s*Use\s*:\s*(?:READY|LIMITED|NOT-READY)\b|^AUDIT\s*·")
+USE_LINE = re.compile(r"^\s*Use\s*:\s*(?:READY|LIMITED|NOT-READY)\b")
+# A Use line that was attempted but misspelled: a Use-like key, or one of the values after another short key.
+USE_LIKE = re.compile(
+    r"(?i)^\W*(?:\d+[.)]\W*)?(?:(?:use|usage|dùng|sử dụng)\b[^:：\w]*(?:[:：–—-]|(?:NOT[-_ ]?READY|READY|LIMITED)\b)"
+    r"|[^:：]{1,24}[:：]\W*(?:NOT[-_ ]?READY|READY|LIMITED|SẴN SÀNG)\b)")
 CHECKABLE = re.compile(r"[\w./-]+\.\w+:\d+|`[^`]+`|https?://\S+|\"[^\"]{3,}\"")
 SELF_CHECKED = re.compile(r"(?i)\b(?:I|we) (?:ran|read|grepped|opened|reproduced)\b|\b(?:tôi|mình) (?:đã )?(?:chạy|đọc|mở|grep|tái hiện)\b|\bexit(?: code)? \d|\bra \"|我(?:运行|读|打开)了")
 INJECTION = re.compile(
@@ -71,6 +80,41 @@ def parse_gaps(lines: list[str]) -> tuple[list[str], list[str]]:
         else:
             gaps[-1] += " " + line.strip()
     return gaps, malformed
+
+
+def check_use(lines: list[str], verdict: str | None, severities: list[str], add) -> str | None:
+    """C9. Returns the value, or None when the line is absent (older replies) or unreadable.
+
+    Between "Verdict:" and "Gaps:" a line that looks like a Use line counts, so a misspelled one cannot pass for an older
+    reply; other lines there, such as "Counts:", are left alone. Elsewhere only a real Use line counts: a wrapped
+    sentence may start with "Use:"."""
+    def first(key: str) -> int:
+        return next((i for i, l in enumerate(lines) if re.match(rf"^\s*{key}\s*:", l)), len(lines))
+    head = range(first("Verdict") + 1, first("Gaps"))
+    at = [i for i, l in enumerate(lines) if USE_LINE.match(l) or (i in head and USE_LIKE.match(l))]
+    if not at:
+        return None
+    if len(at) > 1:
+        add("C9", f"expected at most one 'Use:' line, found {len(at)}")
+        return None
+    m = re.match(r"^\s*Use\s*:\s*([A-Z-]+)\s*(?:—\s*(.*\S))?\s*$", lines[at[0]])
+    use = m.group(1) if m else None
+    if use not in USES:
+        add("C9", f"'Use:' must read '<{'|'.join(USES)}> — <limits>', got {lines[at[0]].strip()[:60]!r}")
+        return None
+    if at[0] not in head:
+        add("C9", "the 'Use:' line belongs between 'Verdict:' and 'Gaps:'")
+    worst = "high" if "high" in severities else "med" if "med" in severities else "low"
+    if use == "READY" and worst != "low":
+        add("C9", f"READY cannot carry a {worst} gap")
+    if use == "LIMITED" and worst != "med":
+        add("C9", f"LIMITED needs med as the worst gap, found {worst if severities else 'no gap'}")
+    if use == "NOT-READY" and (worst == "low" or verdict == "PASS"):
+        add("C9", "NOT-READY needs a med or high gap that explains it, and a verdict other than PASS")
+    limit = m.group(2) or ""
+    if use != "READY" and (re.fullmatch(r"<[^>]*>", limit) or not re.search(r"\w", limit)):
+        add("C9", f"{use} must say after ' — ' what not to rely on")
+    return use
 
 
 def check(text: str, root: Path | None = None) -> tuple[Findings, dict]:
@@ -141,7 +185,8 @@ def check(text: str, root: Path | None = None) -> tuple[Findings, dict]:
         add("C6", "BLOCK needs at least one high gap that explains it")
     if verdict == "GAPS" and not gaps:
         add("C6", "GAPS needs at least one gap")
-    return errs, {"verdict": verdict, "gaps": len(gaps)}
+    use = check_use(lines, verdict, severities, add)
+    return errs, {"verdict": verdict, "use": use, "gaps": len(gaps)}
 
 
 def main() -> int:
@@ -156,7 +201,7 @@ def main() -> int:
         print(f"contract: cannot read {args.file}: {e.__class__.__name__}", file=sys.stderr)
         return 2
     errs, info = check(text, Path(args.root).resolve() if args.root else None)
-    return emit(errs, f"contract: verdict={info['verdict']}, {info['gaps']} gaps, {len(errs)} violations", args.json, **info)
+    return emit(errs, f"contract: verdict={info['verdict']}, use={info['use']}, {info['gaps']} gaps, {len(errs)} violations", args.json, **info)
 
 
 if __name__ == "__main__":

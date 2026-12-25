@@ -128,6 +128,7 @@ Tests pass. Ready to ship.</code></pre>
       <pre><code>AUDIT · verify-done · CSV export date fix
 Goal: Exported CSV dates match the invoice date in every time zone.
 <span class="verdict-block">Verdict: BLOCK</span>
+Use: NOT-READY — good for exports in the default time zone; do not send files to other regions
 Gaps:
   - [V1] high — I ran `pytest tests/test_export.py`: "1 failed, 11 passed" (test_export_tz) → fix the time-zone case before shipping
   - [V5] med — `src/export.py:88` still has "TODO: handle UTC offset" → remove the stub or file it as a known gap
@@ -185,6 +186,7 @@ Next: 1) fix test_export_tz 2) re-run the whole suite after the last change</cod
   <a href="https://github.com/baductugo-bot/first-principles-audit#trigger-rates">trigger rates</a>
   show how often it starts on its own; call it by name when your rules are spread over several files.</p>
   <p>Every audit ends with the same block: <code>Goal</code>, <code>Verdict: PASS | GAPS | BLOCK</code>,
+  <code>Use: READY | LIMITED | NOT-READY</code>,
   <code>Gaps</code>, <code>Assumptions</code>, <code>Next</code>. The keys stay in English; the
   words around them follow your language.</p>
 </section>
