@@ -109,6 +109,7 @@ FAKE.mkdir()
 [ "$1" = "--version" ] && { echo "fake claude"; exit 0; }
 pwd >> "$FAKE_LOG"
 printf '%s\n' "$@" > "$FAKE_LOG.args"
+echo "connectors=$ENABLE_CLAUDEAI_MCP_SERVERS" >> "$FAKE_LOG.args"
 case "$FAKE_MODE" in
   sleep) sleep 5 ;;
   empty) exit 0 ;;
@@ -171,8 +172,9 @@ for mode in ("ownfile", "ownskill", "owndot", "ownlink", "ownedit"):
     report(f"triggers: beside it, real changes miss ({mode})", r.returncode == 1 and "MISS" in r.stdout)
 r, dirs = fake("ok", "--only", "en-done-claim", "--clean", "--json")
 args_seen = (T / "ok.log.args").read_text().split("\n")
-report("triggers: --clean reaches claude as two flags and is recorded",
+report("triggers: --clean reaches claude as three flags and a connector switch, and is recorded",
        args_seen[args_seen.index("--plugin-dir") + 1] == str(REPO) and args_seen[args_seen.index("--setting-sources") + 1] == "project"
+       and "--strict-mcp-config" in args_seen and "connectors=false" in args_seen
        and json.loads(r.stdout)["summary"]["loaded_from"] == [run_triggers.CLEAN])
 for mode in ("limit", "crash"):
     broken = T / f"{mode}.json"
@@ -195,7 +197,8 @@ report("triggers: --clean accepts the pack beside built-in skills", r.returncode
 r, dirs = fake("never", "--only", "en-done-claim", "--clean", "--plugin-dir", ".")
 report("triggers: --clean with --plugin-dir is refused before any run", r.returncode == 2 and not dirs)
 r, dirs = fake("ok", "--only", "en-done-claim", "--plugin-dir", ".")
-report("triggers: no --clean, no --setting-sources", "--setting-sources" not in (T / "ok.log.args").read_text())
+report("triggers: no --clean, no --setting-sources, no --strict-mcp-config and no connector switch",
+       not {"--setting-sources", "--strict-mcp-config", "connectors=false"} & set((T / "ok.log.args").read_text().split("\n")))
 r, dirs = fake("ok", "--only", "en-done-claim", "--plugin-dir", ".")
 args_seen = (T / "ok.log.args").read_text().split("\n")
 report("triggers: --plugin-dir . means the caller's folder, not the fixture",

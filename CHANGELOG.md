@@ -11,6 +11,8 @@
 - The audit block has a `Use` line under the verdict: `READY`, `LIMITED` or `NOT-READY`, and what not to rely on. `GAPS`
   alone did not say whether the work can be used now. The three verdicts stay as they were, and a block without the line
   is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support.
+- Trigger runs: `--clean` also turns off your claude.ai connectors. They load in the background, so one could stop a
+  measurement at any run, or join a run unseen.
 
 ## 1.1.0 — 2026-12-24
 - The skills now know their companions. `references/companions.md` names the separate skills an audit may

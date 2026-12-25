@@ -24,8 +24,9 @@ Results depend on the model and on the other skills installed next to this pack.
   python3 evals/run_triggers.py --permission-mode acceptEdits --plugin-dir .   load this checkout as a plugin
   python3 evals/run_triggers.py --permission-mode acceptEdits --json > results.json
   --clean loads this checkout as a plugin with --setting-sources project, so your user settings are not
-  read, and stops when the first event still lists your own skills, plugin skills, an MCP server or an
-  output style. That event does not list rule files: read the saved replies before you publish them
+  read, and turns off your claude.ai connectors and other MCP servers. It stops when the first event still
+  lists your own skills, plugin skills, an MCP server or an output style. That event does not list rule
+  files: read the saved replies before you publish them
   RERUN below: all cases, saved for the README table
   RERUN_STALE below: only the cases the saved file marks stale, merged into it
 
@@ -199,9 +200,11 @@ def invoked(prompt: str, plugin_dir: str | None, timeout: int, max_turns: int = 
     if plugin_dir:
         cmd += ["--plugin-dir", plugin_dir]
     if clean:
-        cmd += ["--setting-sources", "project"]
+        cmd += ["--setting-sources", "project", "--strict-mcp-config"]
+    # Connectors load in the background, so one can join after the first event that foreign() reads: switch them off.
+    env = {**os.environ, "ENABLE_CLAUDEAI_MCP_SERVERS": "false"} if clean else None
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, stdin=subprocess.DEVNULL)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, stdin=subprocess.DEVNULL, env=env)
     except subprocess.TimeoutExpired:
         return {"got": [TIMEOUT], "raw": [], "model": None, "turns": None, "stop": "timeout", "reply": ""}
     if not finished(r.stdout):
