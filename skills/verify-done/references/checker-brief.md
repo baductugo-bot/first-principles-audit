@@ -19,7 +19,8 @@ Rules:
    Never edit, move or delete files, and never contact external services.
 3. A claim without evidence you checked yourself is "unverified", never "done".
 4. Flag effort that does not serve the end goal. For code that writes files, ask who else writes each one, and try
-   a second writer and a damaged input (V7).
+   a second writer and a damaged input (V7), only on a copy in a new temp folder, never on the real files.
+   If that is not possible, report V7 as unverified.
 5. Set each severity first, by how much the gap hurts the goal for the people who will use the work,
    not by how easy the work is to undo.
    Then `Use` follows from the worst gap: none or low = READY; med and easy to undo = LIMITED; high, or
