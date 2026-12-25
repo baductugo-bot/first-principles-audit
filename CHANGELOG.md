@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-25
 - `grill-plan` has twelve checks. P1 also asks that each request traces to an acceptance check, and P6 that the live
   state is read again right before acting. New: P11, every result has a next step, and P12, an unknown state is named
   and holds the part it touches. They come from a spec that passed its checks while a request had no check, most
