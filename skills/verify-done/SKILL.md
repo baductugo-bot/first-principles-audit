@@ -44,6 +44,7 @@ output, and a verdict. Ends with the audit block.
 | V4 | The change serves the end goal |
 | V5 | No stub, TODO, skipped test or placeholder is left behind |
 | V6 | A subagent's audit reply passes `scripts/contract_check.py` |
+| V7 | For each file the work writes: who else writes it, and was that second writer tried? Was each input tried missing and damaged? If the work writes no shared file, say so |
 
 ## Independent checker
 
@@ -89,7 +90,7 @@ reply that ends in a question, and fails open. The rules are at the top of the s
 
 ## Output
 
-End with the block in `references/output-contract.md`. Use the ids V1–V6 as check ids.
+End with the block in `references/output-contract.md`. Use the ids V1–V7 as check ids.
 
 ## Not for
 

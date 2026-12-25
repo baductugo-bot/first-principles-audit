@@ -5,6 +5,8 @@
   state is read again right before acting. New: P11, every result has a next step, and P12, an unknown state is named
   and holds the part it touches. They come from a spec that passed its checks while a request had no check, most
   results led nowhere, and a setting it did not know was skipped in silence.
+- `verify-done` has a check V7: who else writes each file the work writes, and was a second writer or a damaged input
+  tried? A tool passed 170 tests and six audits while it could write over somebody else's change.
 - The audit block has a `Use` line under the verdict: `READY`, `LIMITED` or `NOT-READY`, and what not to rely on. `GAPS`
   alone did not say whether the work can be used now. The three verdicts stay as they were, and a block without the line
   is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support.

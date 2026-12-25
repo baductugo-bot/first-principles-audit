@@ -180,6 +180,8 @@ emit("the contract states when each Use value applies", all(t in _contract for t
     "**READY**: no gap, or", "only `low` ones", "worst gap is `med`, and", "work is easy to undo", "**NOT-READY**: any `high` gap",
     "hard to undo or goes", "is not a reason", "never goes with PASS", "without it is still valid", "people who will use",
     "people other than")))
+emit("verify-done and the brief ask who else writes a file (V7)", "who else writes it" in _flat("skills/verify-done/SKILL.md")
+     and "who else writes each one" in _brief and "<V1-V7>" in _brief)
 emit("verify-done asks for the Use line", all(t in _flat("skills/verify-done/SKILL.md") for t in ("**Write `Use`**", "who will use the result")))
 emit("the checker brief states the same Use rule", all(t in _brief for t in (
     "none or low = READY", "med and easy to undo = LIMITED", "high, or med and hard", "going outward", "= NOT-READY",
