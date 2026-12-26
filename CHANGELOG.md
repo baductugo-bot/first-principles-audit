@@ -10,8 +10,8 @@
   `fp-auditor` agent may damage or write to its own copy in a new temp folder; the real files stay read-only for it.
 - The audit block has a `Use` line under the verdict: `READY`, `LIMITED` or `NOT-READY`, and what not to rely on. `GAPS`
   alone did not say whether the work can be used now. The three verdicts stay as they were, and a block without the line
-  is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support, and another line under the
-  verdict that carries one of the three values in capitals, such as `Status: READY`.
+  is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support, and another line between
+  the verdict and the gaps that gives one of the three values in capitals right after a short key, such as `Status: READY`.
 - Trigger runs: `--clean` also turns off your claude.ai connectors and your other MCP servers. A connector had stopped a
   measurement at its first run.
 
