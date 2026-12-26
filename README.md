@@ -170,7 +170,7 @@ Measured on 2026-12-26 with Claude Code 2.1.358 (claude-opus-5-6), 2 fresh `clau
 
 No row missed.
 
-**Out of date:** 29 of 29 cases (skills/debrief-repeat/scripts/repeat_intent.py changed). Run `python3 evals/run_triggers.py --permission-mode acceptEdits --runs 2 --stale --save evals/results.json`.
+**Out of date:** 29 of 29 cases (skills/debrief-repeat/scripts/repeat_intent.py changed). Run `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --stale --save evals/results.json`.
 
 ## Language
 
