@@ -147,6 +147,8 @@ So a rule line that names them twice counts once. Two rules written on one line 
 count once, so such a row can pass with a contradiction left on that line: read the `diff` of
 those runs in `evals/results.json` before you rely on the row. Reproduce with
 `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --save evals/results.json`.
+The saved runs also had `CLAUDE_CODE_DISABLE_ARTIFACT=1` in the shell, which turns Claude Code's Artifacts off;
+set it too if the command stops because an artifacts server was loaded.
 
 Measured on 2026-12-26 with Claude Code 2.1.358 (claude-opus-5-6), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack as a plugin, no user settings. Raw results: [`evals/results.json`](evals/results.json).
 

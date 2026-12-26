@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — 2026-12-25
+## 1.2.0 — 2026-12-26
 - `grill-plan` has twelve checks. P1 also asks that each request traces to an acceptance check, and P6 that the live
   state is read again right before acting. New: P11, every result has a next step, and P12, an unknown state is named
   and holds the part it touches. They come from a spec that passed its checks while a request had no check, most
@@ -10,7 +10,8 @@
   `fp-auditor` agent may damage or write to its own copy in a new temp folder; the real files stay read-only for it.
 - The audit block has a `Use` line under the verdict: `READY`, `LIMITED` or `NOT-READY`, and what not to rely on. `GAPS`
   alone did not say whether the work can be used now. The three verdicts stay as they were, and a block without the line
-  is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support.
+  is still valid. `contract_check.py` (C9) refuses a value that the gaps do not support, and another line under the
+  verdict that carries one of the three values in capitals, such as `Status: READY`.
 - Trigger runs: `--clean` also turns off your claude.ai connectors and your other MCP servers. A connector had stopped a
   measurement at its first run.
 
