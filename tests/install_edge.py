@@ -155,4 +155,78 @@ report("uninstall removes the done-gate entry and keeps other Stop hooks", "keep
 run(T / "h9", ["--evidence-gate"]); run(T / "h9", ["--evidence-gate", "--uninstall"])
 s = (c / "settings.json").read_text()
 report("--uninstall works in any position", "done_gate" not in s and not (c / "skills" / "verify-done").exists())
+
+# A second writer: Claude Code and other tools write settings.json too. It edits the file at the Nth time our program
+# touches it, for every N. The only moment that may lose an edit is the replacement itself.
+site = T / "site"; site.mkdir()
+(site / "sitecustomize.py").write_text(r'''import json, os, sys
+_n, _busy = [0], []
+def _hook(event, args):
+    if _busy or event not in ("open", "os.chmod", "tempfile.mkstemp", "shutil.copyfile"):
+        return
+    target = os.environ["SECOND_WRITER"]
+    where = str(args[0]) if args else ""
+    if event == "open" and os.path.basename(where) != "settings.json" or os.path.dirname(target) not in os.path.realpath(where):
+        return
+    _n[0] += 1
+    if _n[0] == int(os.environ["SECOND_WRITER_AT"]):
+        _busy.append(1)
+        if os.environ.get("SECOND_WRITER_LINK"):  # move it to a dotfiles folder and leave a link with the same text
+            os.rename(target, target + ".dots")
+            os.symlink(target + ".dots", target)
+        else:
+            with open(target) as f:
+                value = json.load(f)
+            value["outside"] = _n[0]
+            with open(target, "w") as f:
+                json.dump(value, f)
+        with open(target + ".fired", "w") as f:
+            f.write(event)
+        _busy.clear()
+sys.addaudithook(_hook)
+''')
+KEEP = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "keep-me"}]}]}, "model": "m"}
+for label, args, wanted in (("--hook", ["--hook"], 1), ("--uninstall", ["--uninstall"], 0)):
+    lost, fired = [], 0
+    for at in range(1, 13):
+        home = T / f"race{label}{at}"; c = home / ".claude"; c.mkdir(parents=True); f = c / "settings.json"
+        f.write_text(json.dumps(KEEP))
+        if not wanted:
+            run(home, ["--hook"])
+        env = dict(os.environ, HOME=str(home), CLAUDE_CONFIG_DIR="", PYTHONPATH=str(site), SECOND_WRITER=os.path.realpath(f),
+                   SECOND_WRITER_AT=str(at))
+        r = subprocess.run(["bash", str(REPO / "install.sh"), *args], env=env, capture_output=True, text=True)
+        if not (c / "settings.json.fired").exists():
+            break
+        fired += 1
+        s = f.read_text()
+        if r.returncode or json.loads(s).get("outside") != at or s.count("repeat_intent") != wanted or s.count("keep-me") != 1:
+            lost.append(at)
+    report(f"{label}: an edit by somebody else at any of {fired} moments survives" + (f" (lost at {lost})" if lost else ""), fired >= 3 and not lost)
+lost, fired = [], 0
+for at in range(1, 13):
+    home = T / f"race-link{at}"; c = home / ".claude"; c.mkdir(parents=True); f = c / "settings.json"
+    f.write_text(json.dumps(KEEP))
+    env = dict(os.environ, HOME=str(home), CLAUDE_CONFIG_DIR="", PYTHONPATH=str(site), SECOND_WRITER_LINK="1", SECOND_WRITER_AT=str(at),
+               SECOND_WRITER=str(c.resolve() / "settings.json"))
+    subprocess.run(["bash", str(REPO / "install.sh"), "--hook"], env=env, capture_output=True)
+    if not (c / "settings.json.fired").exists():
+        break
+    fired += 1
+    if not f.is_symlink() or "repeat_intent" not in f.read_text():
+        lost.append(at)
+report(f"--hook: a link made by somebody else at any of {fired} moments stays a link" + (f" (lost at {lost})" if lost else ""), fired >= 3 and not lost)
+c = T / "h13" / ".claude"; c.mkdir(parents=True); (c / "settings.json").write_text(json.dumps(KEEP))
+run(T / "h13", ["--hook"]); os.chmod(c / "settings.json", 0o444)
+r = run(T / "h13", ["--uninstall"])
+report("--uninstall on a read-only settings.json does not report success", r.returncode != 0 and "Traceback" not in r.stderr and "still in it" in r.stderr)
+c = T / "h14" / ".claude"; c.mkdir(parents=True); (c / "settings.json").write_text(json.dumps(KEEP)); os.chmod(c / "settings.json", 0o444)
+r = run(T / "h14", ["--hook"])
+report("--hook on a read-only settings.json does not report success", r.returncode != 0 and "Traceback" not in r.stderr and "not changed" in r.stderr)
+c = T / "h12" / ".claude"; c.mkdir(parents=True); (T / "h12" / "dots.json").write_text('{"model": "m"}')
+(c / "settings.json").symlink_to(T / "h12" / "dots.json"); os.chmod(T / "h12" / "dots.json", 0o640)
+run(T / "h12", ["--hook"])
+report("--hook writes through a linked settings.json and keeps its mode", (c / "settings.json").is_symlink()
+       and "repeat_intent" in (T / "h12" / "dots.json").read_text() and (T / "h12" / "dots.json").stat().st_mode & 0o777 == 0o640)
+report("no temp file is left behind", not [p for p in T.glob("*/.claude/.settings-*")])
 sys.exit(0)

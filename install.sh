@@ -72,7 +72,7 @@ hook() { # hook ACTION [EVENT]: add, migrate or remove our entry; EVENT is UserP
   local event="${2:-UserPromptSubmit}" cmd="$HOOK_CMD" timeout=5
   [[ "$event" == Stop ]] && { cmd="$GATE_CMD"; timeout=10; }
   python3 - "$SETTINGS" "$cmd" "$1" "$event" "$timeout" <<'PY'
-import json, shutil, sys, time, os
+import json, shutil, sys, tempfile, time, os
 path, cmd, action, event, timeout = sys.argv[1:6]
 OURS = {"UserPromptSubmit": ("skills/debrief-repeat/scripts/repeat_intent.py",
                              "skills/first-principles-audit/scripts/repeat_intent.py"),
@@ -86,47 +86,94 @@ def skip(why):
 def ours(h):
     return isinstance(h, dict) and any(o in str(h.get("command", "")) for o in OURS)
 
-exists = os.path.exists(path)
-if action != "add" and not exists:
-    sys.exit(0)
-try:
-    data = {}
+def fail(why):
+    """Like skip, but the settings could be read and only the write failed: do not report success."""
+    left = "is still in it" if action == "remove" else "was not changed"
+    print(f"install: {path}: {why}; the {event} hook {left}", file=sys.stderr)
+    sys.exit(1)
+
+class Changed(Exception):
+    pass
+
+def read():
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+    except OSError as e:
+        skip(f"cannot be read ({e.__class__.__name__})")
+
+def swap(new, old):
+    """Replace the file in one step, unless somebody else changed it since `old` was read. A link stays a link."""
+    real = os.path.realpath(path)
+    os.makedirs(os.path.dirname(real), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real), prefix=".settings-")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(new)
+        os.chmod(tmp, os.stat(real).st_mode & 0o777 if old is not None and os.path.exists(real) else 0o600)
+        if read() != old or os.path.realpath(path) != real:
+            raise Changed
+        os.replace(tmp, real)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+def change(raw):
+    """Edit the settings that were read as `raw` (None: no file) and write them back."""
+    exists = raw is not None
+    if action != "add" and not exists:
+        return
+    try:
+        data = {}
+        if exists:
+            data = json.loads(raw.decode("utf-8"))
+    except ValueError as e:
+        skip(f"not readable JSON ({e.__class__.__name__})")
+    if not isinstance(data, dict):
+        skip("top level is not an object")
+    hooks = data.get("hooks")
+    hooks = {} if hooks is None else hooks
+    if not isinstance(hooks, dict):
+        skip('"hooks" is not an object')
+    groups = hooks.get(event)
+    groups = [] if groups is None else groups
+    if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("hooks", []), list) for g in groups):
+        skip(f'"hooks.{event}" is not a list of hook groups')
+    if action == "migrate" and not any(ours(h) and OLD in str(h.get("command", "")) for g in groups for h in g.get("hooks", [])):
+        return
+    kept = []
+    for g in groups:
+        rest = [h for h in g.get("hooks", []) if not ours(h)]
+        if rest or not g.get("hooks"):
+            kept.append(dict(g, hooks=rest) if "hooks" in g else g)
+    if action in ("add", "migrate"):
+        kept.append({"hooks": [{"type": "command", "command": cmd, "timeout": int(timeout)}]})
+    if kept == groups:
+        print(f"hook {action} {event}: no change to {path}")
+        return
+    hooks[event] = kept
+    data["hooks"] = hooks
+    new = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     if exists:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-except (ValueError, OSError) as e:
-    skip(f"not readable JSON ({e.__class__.__name__})")
-if not isinstance(data, dict):
-    skip("top level is not an object")
-hooks = data.get("hooks")
-hooks = {} if hooks is None else hooks
-if not isinstance(hooks, dict):
-    skip('"hooks" is not an object')
-groups = hooks.get(event)
-groups = [] if groups is None else groups
-if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("hooks", []), list) for g in groups):
-    skip(f'"hooks.{event}" is not a list of hook groups')
-if action == "migrate" and not any(ours(h) and OLD in str(h.get("command", "")) for g in groups for h in g.get("hooks", [])):
-    sys.exit(0)
-kept = []
-for g in groups:
-    rest = [h for h in g.get("hooks", []) if not ours(h)]
-    if rest or not g.get("hooks"):
-        kept.append(dict(g, hooks=rest) if "hooks" in g else g)
-if action in ("add", "migrate"):
-    kept.append({"hooks": [{"type": "command", "command": cmd, "timeout": int(timeout)}]})
-if kept == groups:
-    print(f"hook {action} {event}: no change to {path}")
-    sys.exit(0)
-hooks[event] = kept
-data["hooks"] = hooks
-if exists:
-    shutil.copy2(path, f"{path}.bak-fp-audit-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}")
-os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-with open(path, "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=2, ensure_ascii=False)
-    f.write("\n")
-print(f"hook {action} {event}: {path}")
+        backup = f"{path}.bak-fp-audit-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}"
+        shutil.copy2(path, backup)
+        with open(backup, "wb") as f:  # what we read, even if somebody wrote since
+            f.write(raw)
+    swap(new.encode("utf-8"), raw)
+    print(f"hook {action} {event}: {path}")
+
+for _ in range(5):
+    try:
+        change(read())
+        break
+    except Changed:  # start again from what is there now
+        continue
+    except OSError as e:
+        fail(f"cannot be written ({e})")
+else:
+    fail("it keeps changing; run this again in a moment")
 PY
 }
 

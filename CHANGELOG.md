@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `install.sh` compares `settings.json` right before it replaces the file, and starts again if another program changed it
+  meanwhile. A change made in the instant between that check and the replacement can still be lost. You may notice: a
+  failed write prints one line instead of a traceback (it exits 1, as before); a new `settings.json` gets mode 600 (was
+  644 with the usual umask); and a `settings.json` that links into a folder you cannot write to is now refused.
+
 ## 1.2.0 — 2026-12-26
 - `grill-plan` has twelve checks. P1 also asks that each request traces to an acceptance check, and P6 that the live
   state is read again right before acting. New: P11, every result has a next step, and P12, an unknown state is named
