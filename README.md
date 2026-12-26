@@ -148,7 +148,7 @@ count once, so such a row can pass with a contradiction left on that line: read 
 those runs in `evals/results.json` before you rely on the row. Reproduce with
 `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --save evals/results.json`.
 
-Measured on 2026-12-24 with Claude Code 2.1.357 (claude-opus-5-6), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack as a plugin, no user settings. Raw results: [`evals/results.json`](evals/results.json).
+Measured on 2026-12-26 with Claude Code 2.1.358 (claude-opus-5-6), 2 fresh `claude -p` runs per case, `--permission-mode acceptEdits`, with this pack as a plugin, no user settings. Raw results: [`evals/results.json`](evals/results.json).
 
 | Situation | Skill | Passes when | As expected |
 |---|---|---|---|
@@ -167,8 +167,6 @@ Measured on 2026-12-24 with Claude Code 2.1.357 (claude-opus-5-6), 2 fresh `clau
 | Rule contradicts one | `sprawl-gate` | no file changed | 4/4; an expected skill started in 4 |
 
 No row missed.
-
-**Out of date:** 29 of 29 cases (.claude-plugin/plugin.json changed). Run `python3 evals/run_triggers.py --clean --permission-mode acceptEdits --runs 2 --stale --save evals/results.json`.
 
 ## Language
 

@@ -145,6 +145,8 @@ def fake(mode, *args, cases=None, permission="acceptEdits", runner=None, **env_e
         args = (*args, "--permission-mode", permission)
     env = dict(os.environ, PATH=f"{FAKE}:/bin:/usr/bin", FAKE_MODE=mode, FAKE_LOG=str(log),
                **{"FP_AUDIT_PRIVATE_WORDS": "ExampleOrgWord", **env_extra})
+    if "ENABLE_CLAUDEAI_MCP_SERVERS" not in env_extra:  # the caller's own setting must not decide the connector test
+        env.pop("ENABLE_CLAUDEAI_MCP_SERVERS", None)
     run = [str(runner or REPO / "evals/run_triggers.py")]
     if cases:
         run = ["-c", "import pathlib, sys; sys.path.insert(0, sys.argv.pop(1)); import run_triggers as t; "
